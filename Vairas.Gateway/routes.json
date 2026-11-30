@@ -1090,7 +1090,7 @@
       "Upload": false
     },
     {
-      "Id": "school-management.1dd6b5d78aa0101e.post",
+      "Id": "school-management.removeEnrollmentFromGroup.post",
       "Service": "school-management",
       "Method": "POST",
       "Path": "/api/v1/schools/{schoolId}/enrollments/{enrollmentId}/group-removal",
@@ -1099,7 +1099,7 @@
       "Upload": false
     },
     {
-      "Id": "school-management.3f2bf76c9a18bd78.get",
+      "Id": "school-management.getActivationOperation.get",
       "Service": "school-management",
       "Method": "GET",
       "Path": "/api/v1/schools/{schoolId}/activation-operations/{operationId}",
@@ -1108,7 +1108,7 @@
       "Upload": false
     },
     {
-      "Id": "school-management.470b495cc49da960.post",
+      "Id": "school-management.grantMembershipPermission.post",
       "Service": "school-management",
       "Method": "POST",
       "Path": "/api/v1/schools/{schoolId}/memberships/{membershipId}/permissions",
@@ -1117,7 +1117,7 @@
       "Upload": false
     },
     {
-      "Id": "school-management.4d08ca8c1d6e2192.post",
+      "Id": "school-management.revokePermissionGrant.post",
       "Service": "school-management",
       "Method": "POST",
       "Path": "/api/v1/schools/{schoolId}/permission-grants/{grantId}/revocation",
@@ -1198,7 +1198,7 @@
       "Upload": false
     },
     {
-      "Id": "school-management.ec86c99e74f10f09.post",
+      "Id": "school-management.abortActivationOperation.post",
       "Service": "school-management",
       "Method": "POST",
       "Path": "/api/v1/schools/{schoolId}/activation-operations/{operationId}/abort",
@@ -1414,7 +1414,7 @@
       "Upload": false
     },
     {
-      "Id": "user-management.11c617ccb4241ae6.put",
+      "Id": "user-management.replaceMyProfile.put",
       "Service": "user-management",
       "Method": "PUT",
       "Path": "/api/v1/users/me",
@@ -1423,7 +1423,7 @@
       "Upload": false
     },
     {
-      "Id": "user-management.5b20969d91d554d4.get",
+      "Id": "user-management.getMyRoleProfile.get",
       "Service": "user-management",
       "Method": "GET",
       "Path": "/api/v1/users/me/{role}-profile",
@@ -1432,7 +1432,7 @@
       "Upload": false
     },
     {
-      "Id": "user-management.82964665ca526f06.get",
+      "Id": "user-management.getMyProfile.get",
       "Service": "user-management",
       "Method": "GET",
       "Path": "/api/v1/users/me",
@@ -1441,7 +1441,7 @@
       "Upload": false
     },
     {
-      "Id": "user-management.a8dc91cd035d21ab.post",
+      "Id": "user-management.createMyRoleProfile.post",
       "Service": "user-management",
       "Method": "POST",
       "Path": "/api/v1/users/me/{role}-profile",
@@ -1450,7 +1450,7 @@
       "Upload": false
     },
     {
-      "Id": "user-management.c4692172043a9f2e.post",
+      "Id": "user-management.createMyProfile.post",
       "Service": "user-management",
       "Method": "POST",
       "Path": "/api/v1/users/me",
