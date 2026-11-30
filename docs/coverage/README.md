@@ -11,7 +11,7 @@
 - Tool: coverlet (`XPlat Code Coverage`) driven by `Backend/local/coverage.py`; settings `Vairas.Gateway/coverage.runsettings` (migrations and test assemblies excluded).
 - Test projects: `Vairas.Gateway.ServiceTests`, `Vairas.Gateway.Tests`; line hits of all test projects of the service are merged (maximum per line), so shared code is never counted twice.
 - Filter: `TestCategory!=Broker`. Broker tests need the Service Bus emulator and are executed (and passed) separately by `local/test_all.py`.
-- The numbers are measured line coverage, not a statement about functional completeness; acceptance status is tracked in `Documentation/Final-Verification/AC-Traceability-Matrix.xlsx`.
+- The numbers are measured line coverage, not a statement about functional completeness; acceptance status is tracked in `Verification/ba-traceability.md` of the project workspace.
 
 ## Reproduce
 

@@ -48,7 +48,7 @@ dotnet test Vairas.Gateway.slnx
 ./scripts/verify.ps1 -SkipIntegration           # tests with the coverage gate
 ```
 
-API exports: `api/`. Extended notes, validation reports and evidence: `../../Documentation/Backend/Vairas.Gateway/`.
+API exports: `api/`. Extended notes, validation reports and evidence: `../../Documentation/Microservices architecture/IMPLEMENTED-ARCHITECTURE.md`.
 
 ## Tests and coverage
 
