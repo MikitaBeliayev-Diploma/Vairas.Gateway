@@ -31,6 +31,7 @@ environment variables.
 | `Gateway:BrowserOrigins` | exact HTTPS origins (loopback HTTP only in Development) |
 | `Gateway:TrustedProxies`, `ForwardedHosts` | explicit IPs/hosts; empty proxy list trusts no forwarded headers |
 | `Gateway` limits | request-per-minute and timeout bounds |
+| `Gateway:WorkloadAddresses` | addresses of Chat Backend and MCP Server; their requests skip the per-address limit (they relay many users) and stay limited per user |
 | `PublicRoutes` (`routes.json`) | the public route allowlist; validated for ambiguity, anonymous and file-transfer rules |
 
 ## Run locally
