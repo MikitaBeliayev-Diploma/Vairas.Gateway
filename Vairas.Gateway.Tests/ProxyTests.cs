@@ -223,6 +223,18 @@ public sealed class ProxyTests(GatewayWorld world) : IClassFixture<GatewayWorld>
     }
 
     [Fact]
+    public async Task Platform_workloads_are_not_counted_per_address_but_their_users_are_still_limited_individually()
+    {
+        // Chat Backend and MCP Server relay many users from one address: the per-address quota must not become a shared quota.
+        await using var gateway = await world.StartGatewayAsync(new() { ["Gateway:IpRequestsPerMinute"] = "1", ["Gateway:UserRequestsPerMinute"] = "2",
+            ["Gateway:WorkloadAddresses:0"] = "127.0.0.1", ["Gateway:WorkloadAddresses:1"] = "::1" });
+        var first = Guid.NewGuid(); var second = Guid.NewGuid();
+        foreach (var user in new[] { first, second, first, second })
+        { using var ok = await gateway.Client.SendAsync(Request(HttpMethod.Get, "/api/v1/users/me", world.Token(identity: user))); Assert.Equal(HttpStatusCode.OK, ok.StatusCode); }
+        using var limited = await gateway.Client.SendAsync(Request(HttpMethod.Get, "/api/v1/users/me", world.Token(identity: first))); Assert.Equal(HttpStatusCode.TooManyRequests, limited.StatusCode);
+    }
+
+    [Fact]
     public async Task Unavailable_owner_returns_502_without_disabling_other_routes()
     {
         await using var gateway = await world.StartGatewayAsync(new() { ["Gateway:Services:user-management:Address"] = "http://127.0.0.1:1/" });

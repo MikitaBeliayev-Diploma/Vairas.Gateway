@@ -34,7 +34,7 @@ public static partial class ProxyConfiguration
         if (options.ApiTimeoutSeconds is < 1 or > 600 || options.FileTimeoutSeconds is < 1 or > 600 ||
             options.IpRequestsPerMinute is < 1 or > 100000 || options.AuthenticationRequestsPerMinute is < 1 or > 100000 || options.UserRequestsPerMinute is < 1 or > 100000)
             throw new InvalidOperationException("Configure bounded positive timeouts and rate limits.");
-        if (options.TrustedProxies.Any(p => !IPAddress.TryParse(p, out _)) ||
+        if (options.TrustedProxies.Concat(options.WorkloadAddresses).Any(p => !IPAddress.TryParse(p, out _)) ||
             options.ForwardedHosts.Length == 0 || options.ForwardedHosts.Any(h => string.IsNullOrWhiteSpace(h) || h.Contains('*') || h.Contains('/') || h.Contains(':')))
             throw new InvalidOperationException("Configure explicit proxy IP addresses and forwarded hosts.");
         foreach (var origin in options.BrowserOrigins)

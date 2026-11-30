@@ -9,12 +9,15 @@ namespace Vairas.Gateway;
 
 public sealed class IngressLimiter(GatewayOptions settings) : IDisposable
 {
+    private readonly HashSet<System.Net.IPAddress> workloads = settings.WorkloadAddresses.Select(System.Net.IPAddress.Parse).Select(a => a.IsIPv4MappedToIPv6 ? a.MapToIPv4() : a).ToHashSet();
     private readonly PartitionedRateLimiter<HttpContext> limiter = PartitionedRateLimiter.Create<HttpContext, string>(http =>
         RateLimitPartition.GetFixedWindowLimiter(ClientIp(http), _ => Window(settings.IpRequestsPerMinute)));
 
     public async Task InvokeAsync(HttpContext http, RequestDelegate next)
     {
         if (http.GetEndpoint()?.Metadata.GetMetadata<HealthEndpoint>() is not null) { await next(http); return; }
+        // A platform workload relays the requests of many users; they are limited per user by the route policy instead.
+        if (workloads.Contains(http.Connection.RemoteIpAddress is { } address ? (address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address) : System.Net.IPAddress.None)) { await next(http); return; }
         using var lease = await limiter.AcquireAsync(http, cancellationToken: http.RequestAborted);
         if (!lease.IsAcquired) { await RejectedAsync(http, lease); return; }
         await next(http);
