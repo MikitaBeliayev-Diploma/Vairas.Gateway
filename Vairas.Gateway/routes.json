@@ -946,6 +946,15 @@
       "Upload": false
     },
     {
+      "Id": "scheduling.listSchoolLessons.get",
+      "Service": "scheduling",
+      "Method": "GET",
+      "Path": "/api/v1/schools/{schoolId}/lessons",
+      "Anonymous": false,
+      "FileTransfer": false,
+      "Upload": false
+    },
+    {
       "Id": "scheduling.listSchoolRuleVersions.get",
       "Service": "scheduling",
       "Method": "GET",
