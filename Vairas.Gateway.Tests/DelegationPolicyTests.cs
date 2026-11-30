@@ -62,13 +62,13 @@ public sealed class DelegationPolicyTests
         Assert.False(await ReadPreviewDelegation.AllowedAsync(Delegated("scheduling", "mcp.get_my_lessons", path), "scheduling", false));
         Assert.False(await ReadPreviewDelegation.AllowedAsync(Delegated("scheduling", "mcp.get_my_lessons", path, query: $"?schoolId={Guid.NewGuid()}"), "scheduling", false));
         Assert.False(await ReadPreviewDelegation.AllowedAsync(Delegated("scheduling", "mcp.get_my_lessons", path, query: $"?schoolId={school}&schoolId={school}"), "scheduling", false));
-        Assert.True(await ReadPreviewDelegation.AllowedAsync(Delegated("scheduling", "mcp.preview_lesson_rescheduling", $"/api/v1/practical-lessons/{Lesson}/rescheduling-previews", "POST", $"?schoolId={school}"), "scheduling", false));
+        Assert.True(await ReadPreviewDelegation.AllowedAsync(Delegated("scheduling", "mcp.preview_lesson_rescheduling", $"/api/v1/lessons/{Lesson}/rescheduling-previews", "POST", $"?schoolId={school}"), "scheduling", false));
     }
 
     [Fact]
     public async Task Gateway_streams_booking_preview_bodies_and_leaves_body_binding_to_the_owner()
     {
-        var http = Delegated("scheduling", "mcp.preview_lesson_booking", "/api/v1/practical-lessons/booking-previews", "POST");
+        var http = Delegated("scheduling", "mcp.preview_lesson_booking", "/api/v1/lessons/booking-previews", "POST");
         Assert.True(await ReadPreviewDelegation.AllowedAsync(http, "scheduling", false));
     }
 
@@ -76,7 +76,7 @@ public sealed class DelegationPolicyTests
     [InlineData("match", true)][InlineData("other", false)][InlineData("duplicate", false)][InlineData("array", false)][InlineData("oversized", false)]
     public async Task Owner_side_body_check_binds_booking_preview_to_the_delegated_school(string variant, bool expected)
     {
-        var http = Delegated("scheduling", "mcp.preview_lesson_booking", "/api/v1/practical-lessons/booking-previews", "POST");
+        var http = Delegated("scheduling", "mcp.preview_lesson_booking", "/api/v1/lessons/booking-previews", "POST");
         var body = variant switch
         {
             "match" => $"{{\"schoolId\":\"{school}\"}}", "other" => $"{{\"schoolId\":\"{Guid.NewGuid()}\"}}",
@@ -198,8 +198,8 @@ public sealed class DelegationPolicyTests
     }
 
     [Theory]
-    [InlineData("Booking", "/api/v1/practical-lessons/confirmed-bookings")]
-    [InlineData("Rescheduling", "/api/v1/practical-lessons/confirmed-reschedulings")]
+    [InlineData("Booking", "/api/v1/lessons/confirmed-bookings")]
+    [InlineData("Rescheduling", "/api/v1/lessons/confirmed-reschedulings")]
     public async Task Confirmed_execution_reaches_only_its_exact_scheduling_command(string kind, string path)
     {
         var b = Binding(kind);
@@ -212,7 +212,7 @@ public sealed class DelegationPolicyTests
     [Fact]
     public async Task Owner_side_execution_body_must_equal_the_signed_binding_and_operation()
     {
-        var b = Binding(); const string path = "/api/v1/practical-lessons/confirmed-bookings";
+        var b = Binding(); const string path = "/api/v1/lessons/confirmed-bookings";
         var exact = new LessonAction(b, Arguments, Sources);
         Assert.True(await ReadPreviewDelegation.AllowedAsync(ExecutionRequest(Execution(b), path, exact, b.OperationId.ToString("D")), "scheduling", true));
         Assert.False(await ReadPreviewDelegation.AllowedAsync(ExecutionRequest(Execution(b), path, exact, Guid.NewGuid().ToString("D")), "scheduling", true));

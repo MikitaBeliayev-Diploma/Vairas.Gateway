@@ -895,7 +895,7 @@
       "Id": "scheduling.executeConfirmedLessonBooking.post",
       "Service": "scheduling",
       "Method": "POST",
-      "Path": "/api/v1/practical-lessons/confirmed-bookings",
+      "Path": "/api/v1/lessons/confirmed-bookings",
       "Anonymous": false,
       "FileTransfer": false,
       "Upload": false
@@ -904,7 +904,7 @@
       "Id": "scheduling.executeConfirmedLessonRescheduling.post",
       "Service": "scheduling",
       "Method": "POST",
-      "Path": "/api/v1/practical-lessons/confirmed-reschedulings",
+      "Path": "/api/v1/lessons/confirmed-reschedulings",
       "Anonymous": false,
       "FileTransfer": false,
       "Upload": false
@@ -1018,19 +1018,19 @@
       "Upload": false
     },
     {
-      "Id": "scheduling.previewPracticalBooking.post",
+      "Id": "scheduling.previewLessonBooking.post",
       "Service": "scheduling",
       "Method": "POST",
-      "Path": "/api/v1/practical-lessons/booking-previews",
+      "Path": "/api/v1/lessons/booking-previews",
       "Anonymous": false,
       "FileTransfer": false,
       "Upload": false
     },
     {
-      "Id": "scheduling.previewPracticalRescheduling.post",
+      "Id": "scheduling.previewLessonRescheduling.post",
       "Service": "scheduling",
       "Method": "POST",
-      "Path": "/api/v1/practical-lessons/{lessonId}/rescheduling-previews",
+      "Path": "/api/v1/lessons/{lessonId}/rescheduling-previews",
       "Anonymous": false,
       "FileTransfer": false,
       "Upload": false

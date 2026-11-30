@@ -41,8 +41,8 @@ internal static class ReadPreviewDelegation
         }
         if (method == "POST" && owner == "scheduling")
         {
-            if (Is("/api/v1/practical-lessons/booking-previews")) return "mcp.preview_lesson_booking";
-            if (Is("/api/v1/practical-lessons/" + id + "/rescheduling-previews")) return "mcp.preview_lesson_rescheduling";
+            if (Is("/api/v1/lessons/booking-previews")) return "mcp.preview_lesson_booking";
+            if (Is("/api/v1/lessons/" + id + "/rescheduling-previews")) return "mcp.preview_lesson_rescheduling";
         }
         return null;
     }
@@ -61,7 +61,7 @@ internal static class ReadPreviewDelegation
             if (Vairas.ConfirmedActions.LessonActions.IsExecution(http.User))
             {
                 var binding = Vairas.ConfirmedActions.LessonActions.Parse(http.User, 2);
-                var expected = binding.Kind == "Booking" ? "/api/v1/practical-lessons/confirmed-bookings" : "/api/v1/practical-lessons/confirmed-reschedulings";
+                var expected = binding.Kind == "Booking" ? "/api/v1/lessons/confirmed-bookings" : "/api/v1/lessons/confirmed-reschedulings";
                 if (owner != "scheduling" || http.Request.Method != "POST" || http.Request.Path != expected || http.User.FindAll("aud").ToArray() is not { Length: 1 } executionAudiences || executionAudiences[0].Value != "vairas-scheduling") return false;
                 if (!checkBody) return true;
                 http.Request.EnableBuffering(65536, 65536);
