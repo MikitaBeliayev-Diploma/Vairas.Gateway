@@ -757,6 +757,15 @@
       "Upload": false
     },
     {
+      "Id": "notifications.listNotifications.get",
+      "Service": "notifications",
+      "Method": "GET",
+      "Path": "/api/v1/schools/{schoolId}/notifications",
+      "Anonymous": false,
+      "FileTransfer": false,
+      "Upload": false
+    },
+    {
       "Id": "notifications.getNotificationStatus.get",
       "Service": "notifications",
       "Method": "GET",
