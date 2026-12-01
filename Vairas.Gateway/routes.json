@@ -1351,6 +1351,15 @@
       "Upload": false
     },
     {
+      "Id": "school-management.raiseEnrollmentIdentityHold.post",
+      "Service": "school-management",
+      "Method": "POST",
+      "Path": "/api/v1/schools/{schoolId}/enrollments/{enrollmentId}/identity-holds",
+      "Anonymous": false,
+      "FileTransfer": false,
+      "Upload": false
+    },
+    {
       "Id": "school-management.listMembershipReviews.get",
       "Service": "school-management",
       "Method": "GET",
