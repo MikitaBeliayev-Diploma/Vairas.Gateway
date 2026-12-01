@@ -1603,6 +1603,15 @@
       "Upload": false
     },
     {
+      "Id": "learning-tracking.getEnrollmentTopics.get",
+      "Service": "learning-tracking",
+      "Method": "GET",
+      "Path": "/api/v1/student-trainings/{enrollmentId}/topics",
+      "Anonymous": false,
+      "FileTransfer": false,
+      "Upload": false
+    },
+    {
       "Id": "scheduling.getSchedulingRequestInputs.get",
       "Service": "scheduling",
       "Method": "GET",
