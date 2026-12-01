@@ -856,6 +856,15 @@
       "Upload": false
     },
     {
+      "Id": "scheduling.getLessonChanges.get",
+      "Service": "scheduling",
+      "Method": "GET",
+      "Path": "/api/v1/lessons/{lessonId}/changes",
+      "Anonymous": false,
+      "FileTransfer": false,
+      "Upload": false
+    },
+    {
       "Id": "scheduling.createPracticalLesson.post",
       "Service": "scheduling",
       "Method": "POST",
