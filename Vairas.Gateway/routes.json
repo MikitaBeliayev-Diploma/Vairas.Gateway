@@ -1288,6 +1288,15 @@
       "Upload": false
     },
     {
+      "Id": "school-management.listSchoolPeople.get",
+      "Service": "school-management",
+      "Method": "GET",
+      "Path": "/api/v1/schools/{schoolId}/people",
+      "Anonymous": false,
+      "FileTransfer": false,
+      "Upload": false
+    },
+    {
       "Id": "school-management.getMyEnrollments.get",
       "Service": "school-management",
       "Method": "GET",
