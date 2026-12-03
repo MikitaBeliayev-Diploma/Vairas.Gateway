@@ -22,7 +22,8 @@ const anonymous = new Set([
 const routes = [], sources = [], counts = {};
 for (const [service, [directory, name]] of Object.entries(services)) {
   const relative = `../Vairas.${directory}/api/${name}.openapi.json`;
-  const raw = fs.readFileSync(path.resolve(root, relative));
+  // Hash LF-normalized text so Windows (autocrlf) and Linux CI checkouts produce the same manifest.
+  const raw = Buffer.from(fs.readFileSync(path.resolve(root, relative), 'utf8').replace(/\r\n/g, '\n'));
   const doc = JSON.parse(raw);
   sources.push({ service, path: relative, sha256: crypto.createHash('sha256').update(raw).digest('hex') });
   counts[service] = 0;

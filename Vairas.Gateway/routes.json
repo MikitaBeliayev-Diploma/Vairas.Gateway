@@ -514,27 +514,9 @@
       "Upload": false
     },
     {
-      "Id": "learning-tracking.listReadinessDecisions.get",
-      "Service": "learning-tracking",
-      "Method": "GET",
-      "Path": "/api/v1/student-trainings/{enrollmentId}/readiness-decisions",
-      "Anonymous": false,
-      "FileTransfer": false,
-      "Upload": false
-    },
-    {
       "Id": "learning-tracking.declareManualReporting.post",
       "Service": "learning-tracking",
       "Method": "POST",
-      "Path": "/api/v1/student-trainings/{enrollmentId}/reporting-declarations",
-      "Anonymous": false,
-      "FileTransfer": false,
-      "Upload": false
-    },
-    {
-      "Id": "learning-tracking.getReportingDeclarations.get",
-      "Service": "learning-tracking",
-      "Method": "GET",
       "Path": "/api/v1/student-trainings/{enrollmentId}/reporting-declarations",
       "Anonymous": false,
       "FileTransfer": false,
@@ -586,6 +568,24 @@
       "Upload": false
     },
     {
+      "Id": "learning-tracking.getEnrollmentAssessmentDefinitions.get",
+      "Service": "learning-tracking",
+      "Method": "GET",
+      "Path": "/api/v1/student-trainings/{enrollmentId}/assessment-definitions",
+      "Anonymous": false,
+      "FileTransfer": false,
+      "Upload": false
+    },
+    {
+      "Id": "learning-tracking.getEnrollmentTopics.get",
+      "Service": "learning-tracking",
+      "Method": "GET",
+      "Path": "/api/v1/student-trainings/{enrollmentId}/topics",
+      "Anonymous": false,
+      "FileTransfer": false,
+      "Upload": false
+    },
+    {
       "Id": "learning-tracking.getPracticalRecord.get",
       "Service": "learning-tracking",
       "Method": "GET",
@@ -613,10 +613,28 @@
       "Upload": false
     },
     {
+      "Id": "learning-tracking.getReportingDeclarations.get",
+      "Service": "learning-tracking",
+      "Method": "GET",
+      "Path": "/api/v1/student-trainings/{enrollmentId}/reporting-declarations",
+      "Anonymous": false,
+      "FileTransfer": false,
+      "Upload": false
+    },
+    {
       "Id": "learning-tracking.getStudentProgress.get",
       "Service": "learning-tracking",
       "Method": "GET",
       "Path": "/api/v1/student-trainings/{enrollmentId}/progress",
+      "Anonymous": false,
+      "FileTransfer": false,
+      "Upload": false
+    },
+    {
+      "Id": "learning-tracking.getTheoryLessonRoster.get",
+      "Service": "learning-tracking",
+      "Method": "GET",
+      "Path": "/api/v1/lessons/{lessonId}/theory-roster",
       "Anonymous": false,
       "FileTransfer": false,
       "Upload": false
@@ -652,7 +670,25 @@
       "Id": "learning-tracking.listProgramVersions.get",
       "Service": "learning-tracking",
       "Method": "GET",
-      "Path": "/api/v1/training-programs/{programId:guid}/versions",
+      "Path": "/api/v1/training-programs/{programId}/versions",
+      "Anonymous": false,
+      "FileTransfer": false,
+      "Upload": false
+    },
+    {
+      "Id": "learning-tracking.listReadinessDecisions.get",
+      "Service": "learning-tracking",
+      "Method": "GET",
+      "Path": "/api/v1/student-trainings/{enrollmentId}/readiness-decisions",
+      "Anonymous": false,
+      "FileTransfer": false,
+      "Upload": false
+    },
+    {
+      "Id": "learning-tracking.listTheoryLessonRecords.get",
+      "Service": "learning-tracking",
+      "Method": "GET",
+      "Path": "/api/v1/lessons/{lessonId}/theory-records",
       "Anonymous": false,
       "FileTransfer": false,
       "Upload": false
@@ -766,15 +802,6 @@
       "Upload": false
     },
     {
-      "Id": "notifications.listNotifications.get",
-      "Service": "notifications",
-      "Method": "GET",
-      "Path": "/api/v1/schools/{schoolId}/notifications",
-      "Anonymous": false,
-      "FileTransfer": false,
-      "Upload": false
-    },
-    {
       "Id": "notifications.getNotificationStatus.get",
       "Service": "notifications",
       "Method": "GET",
@@ -797,6 +824,15 @@
       "Service": "notifications",
       "Method": "GET",
       "Path": "/api/v1/schools/{schoolId}/notification-templates",
+      "Anonymous": false,
+      "FileTransfer": false,
+      "Upload": false
+    },
+    {
+      "Id": "notifications.listNotifications.get",
+      "Service": "notifications",
+      "Method": "GET",
+      "Path": "/api/v1/schools/{schoolId}/notifications",
       "Anonymous": false,
       "FileTransfer": false,
       "Upload": false
@@ -869,15 +905,6 @@
       "Service": "scheduling",
       "Method": "PATCH",
       "Path": "/api/v1/lessons/{lessonId}/actual-interval",
-      "Anonymous": false,
-      "FileTransfer": false,
-      "Upload": false
-    },
-    {
-      "Id": "scheduling.getLessonChanges.get",
-      "Service": "scheduling",
-      "Method": "GET",
-      "Path": "/api/v1/lessons/{lessonId}/changes",
       "Anonymous": false,
       "FileTransfer": false,
       "Upload": false
@@ -964,6 +991,15 @@
       "Upload": false
     },
     {
+      "Id": "scheduling.getLessonChanges.get",
+      "Service": "scheduling",
+      "Method": "GET",
+      "Path": "/api/v1/lessons/{lessonId}/changes",
+      "Anonymous": false,
+      "FileTransfer": false,
+      "Upload": false
+    },
+    {
       "Id": "scheduling.getMyLessons.get",
       "Service": "scheduling",
       "Method": "GET",
@@ -973,28 +1009,19 @@
       "Upload": false
     },
     {
-      "Id": "scheduling.listSchoolLessons.get",
-      "Service": "scheduling",
-      "Method": "GET",
-      "Path": "/api/v1/schools/{schoolId}/lessons",
-      "Anonymous": false,
-      "FileTransfer": false,
-      "Upload": false
-    },
-    {
-      "Id": "scheduling.listSchoolRuleVersions.get",
-      "Service": "scheduling",
-      "Method": "GET",
-      "Path": "/api/v1/schools/{schoolId}/scheduling-rule-versions",
-      "Anonymous": false,
-      "FileTransfer": false,
-      "Upload": false
-    },
-    {
       "Id": "scheduling.getPracticalLesson.get",
       "Service": "scheduling",
       "Method": "GET",
       "Path": "/api/v1/practical-lessons/{lessonId}",
+      "Anonymous": false,
+      "FileTransfer": false,
+      "Upload": false
+    },
+    {
+      "Id": "scheduling.getScheduleProposal.get",
+      "Service": "scheduling",
+      "Method": "GET",
+      "Path": "/api/v1/scheduling-requests/{requestId}/proposals/{revision}",
       "Anonymous": false,
       "FileTransfer": false,
       "Upload": false
@@ -1018,6 +1045,15 @@
       "Upload": false
     },
     {
+      "Id": "scheduling.getSchedulingRequestInputs.get",
+      "Service": "scheduling",
+      "Method": "GET",
+      "Path": "/api/v1/scheduling-requests/{requestId}/inputs",
+      "Anonymous": false,
+      "FileTransfer": false,
+      "Upload": false
+    },
+    {
       "Id": "scheduling.getSchoolRuleVersion.get",
       "Service": "scheduling",
       "Method": "GET",
@@ -1036,10 +1072,46 @@
       "Upload": false
     },
     {
+      "Id": "scheduling.listAssessmentAppointments.get",
+      "Service": "scheduling",
+      "Method": "GET",
+      "Path": "/api/v1/assessment-appointments",
+      "Anonymous": false,
+      "FileTransfer": false,
+      "Upload": false
+    },
+    {
       "Id": "scheduling.listLessonReviews.get",
       "Service": "scheduling",
       "Method": "GET",
       "Path": "/api/v1/schools/{schoolId}/lesson-reviews",
+      "Anonymous": false,
+      "FileTransfer": false,
+      "Upload": false
+    },
+    {
+      "Id": "scheduling.listSchedulingRequests.get",
+      "Service": "scheduling",
+      "Method": "GET",
+      "Path": "/api/v1/scheduling-requests",
+      "Anonymous": false,
+      "FileTransfer": false,
+      "Upload": false
+    },
+    {
+      "Id": "scheduling.listSchoolLessons.get",
+      "Service": "scheduling",
+      "Method": "GET",
+      "Path": "/api/v1/schools/{schoolId}/lessons",
+      "Anonymous": false,
+      "FileTransfer": false,
+      "Upload": false
+    },
+    {
+      "Id": "scheduling.listSchoolRuleVersions.get",
+      "Service": "scheduling",
+      "Method": "GET",
+      "Path": "/api/v1/schools/{schoolId}/scheduling-rule-versions",
       "Anonymous": false,
       "FileTransfer": false,
       "Upload": false
@@ -1117,37 +1189,10 @@
       "Upload": false
     },
     {
-      "Id": "school-management.removeEnrollmentFromGroup.post",
+      "Id": "school-management.abortActivationOperation.post",
       "Service": "school-management",
       "Method": "POST",
-      "Path": "/api/v1/schools/{schoolId}/enrollments/{enrollmentId}/group-removal",
-      "Anonymous": false,
-      "FileTransfer": false,
-      "Upload": false
-    },
-    {
-      "Id": "school-management.getActivationOperation.get",
-      "Service": "school-management",
-      "Method": "GET",
-      "Path": "/api/v1/schools/{schoolId}/activation-operations/{operationId}",
-      "Anonymous": false,
-      "FileTransfer": false,
-      "Upload": false
-    },
-    {
-      "Id": "school-management.grantMembershipPermission.post",
-      "Service": "school-management",
-      "Method": "POST",
-      "Path": "/api/v1/schools/{schoolId}/memberships/{membershipId}/permissions",
-      "Anonymous": false,
-      "FileTransfer": false,
-      "Upload": false
-    },
-    {
-      "Id": "school-management.revokePermissionGrant.post",
-      "Service": "school-management",
-      "Method": "POST",
-      "Path": "/api/v1/schools/{schoolId}/permission-grants/{grantId}/revocation",
+      "Path": "/api/v1/schools/{schoolId}/activation-operations/{operationId}/abort",
       "Anonymous": false,
       "FileTransfer": false,
       "Upload": false
@@ -1225,15 +1270,6 @@
       "Upload": false
     },
     {
-      "Id": "school-management.abortActivationOperation.post",
-      "Service": "school-management",
-      "Method": "POST",
-      "Path": "/api/v1/schools/{schoolId}/activation-operations/{operationId}/abort",
-      "Anonymous": false,
-      "FileTransfer": false,
-      "Upload": false
-    },
-    {
       "Id": "school-management.endEnrollment.post",
       "Service": "school-management",
       "Method": "POST",
@@ -1247,6 +1283,15 @@
       "Service": "school-management",
       "Method": "POST",
       "Path": "/api/v1/schools/{schoolId}/memberships/{membershipId}/termination",
+      "Anonymous": false,
+      "FileTransfer": false,
+      "Upload": false
+    },
+    {
+      "Id": "school-management.getActivationOperation.get",
+      "Service": "school-management",
+      "Method": "GET",
+      "Path": "/api/v1/schools/{schoolId}/activation-operations/{operationId}",
       "Anonymous": false,
       "FileTransfer": false,
       "Upload": false
@@ -1297,15 +1342,6 @@
       "Upload": false
     },
     {
-      "Id": "school-management.listSchoolPeople.get",
-      "Service": "school-management",
-      "Method": "GET",
-      "Path": "/api/v1/schools/{schoolId}/people",
-      "Anonymous": false,
-      "FileTransfer": false,
-      "Upload": false
-    },
-    {
       "Id": "school-management.getMyEnrollments.get",
       "Service": "school-management",
       "Method": "GET",
@@ -1351,6 +1387,15 @@
       "Upload": false
     },
     {
+      "Id": "school-management.grantMembershipPermission.post",
+      "Service": "school-management",
+      "Method": "POST",
+      "Path": "/api/v1/schools/{schoolId}/memberships/{membershipId}/permissions",
+      "Anonymous": false,
+      "FileTransfer": false,
+      "Upload": false
+    },
+    {
       "Id": "school-management.issueInvitation.post",
       "Service": "school-management",
       "Method": "POST",
@@ -1378,19 +1423,28 @@
       "Upload": false
     },
     {
-      "Id": "school-management.raiseEnrollmentIdentityHold.post",
+      "Id": "school-management.listMembershipReviews.get",
       "Service": "school-management",
-      "Method": "POST",
-      "Path": "/api/v1/schools/{schoolId}/enrollments/{enrollmentId}/identity-holds",
+      "Method": "GET",
+      "Path": "/api/v1/schools/{schoolId}/membership-reviews",
       "Anonymous": false,
       "FileTransfer": false,
       "Upload": false
     },
     {
-      "Id": "school-management.listMembershipReviews.get",
+      "Id": "school-management.listSchoolInvitations.get",
       "Service": "school-management",
       "Method": "GET",
-      "Path": "/api/v1/schools/{schoolId}/membership-reviews",
+      "Path": "/api/v1/schools/{schoolId}/invitations",
+      "Anonymous": false,
+      "FileTransfer": false,
+      "Upload": false
+    },
+    {
+      "Id": "school-management.listSchoolPeople.get",
+      "Service": "school-management",
+      "Method": "GET",
+      "Path": "/api/v1/schools/{schoolId}/people",
       "Anonymous": false,
       "FileTransfer": false,
       "Upload": false
@@ -1409,6 +1463,24 @@
       "Service": "school-management",
       "Method": "GET",
       "Path": "/api/v1/schools/{schoolId}/enrollments",
+      "Anonymous": false,
+      "FileTransfer": false,
+      "Upload": false
+    },
+    {
+      "Id": "school-management.raiseEnrollmentIdentityHold.post",
+      "Service": "school-management",
+      "Method": "POST",
+      "Path": "/api/v1/schools/{schoolId}/enrollments/{enrollmentId}/identity-holds",
+      "Anonymous": false,
+      "FileTransfer": false,
+      "Upload": false
+    },
+    {
+      "Id": "school-management.removeEnrollmentFromGroup.post",
+      "Service": "school-management",
+      "Method": "POST",
+      "Path": "/api/v1/schools/{schoolId}/enrollments/{enrollmentId}/group-removal",
       "Anonymous": false,
       "FileTransfer": false,
       "Upload": false
@@ -1450,6 +1522,15 @@
       "Upload": false
     },
     {
+      "Id": "school-management.revokePermissionGrant.post",
+      "Service": "school-management",
+      "Method": "POST",
+      "Path": "/api/v1/schools/{schoolId}/permission-grants/{grantId}/revocation",
+      "Anonymous": false,
+      "FileTransfer": false,
+      "Upload": false
+    },
+    {
       "Id": "school-management.updateBranch.put",
       "Service": "school-management",
       "Method": "PUT",
@@ -1459,27 +1540,9 @@
       "Upload": false
     },
     {
-      "Id": "user-management.replaceMyProfile.put",
+      "Id": "user-management.createMyProfile.post",
       "Service": "user-management",
-      "Method": "PUT",
-      "Path": "/api/v1/users/me",
-      "Anonymous": false,
-      "FileTransfer": false,
-      "Upload": false
-    },
-    {
-      "Id": "user-management.getMyRoleProfile.get",
-      "Service": "user-management",
-      "Method": "GET",
-      "Path": "/api/v1/users/me/{role}-profile",
-      "Anonymous": false,
-      "FileTransfer": false,
-      "Upload": false
-    },
-    {
-      "Id": "user-management.getMyProfile.get",
-      "Service": "user-management",
-      "Method": "GET",
+      "Method": "POST",
       "Path": "/api/v1/users/me",
       "Anonymous": false,
       "FileTransfer": false,
@@ -1495,9 +1558,27 @@
       "Upload": false
     },
     {
-      "Id": "user-management.createMyProfile.post",
+      "Id": "user-management.getMyProfile.get",
       "Service": "user-management",
-      "Method": "POST",
+      "Method": "GET",
+      "Path": "/api/v1/users/me",
+      "Anonymous": false,
+      "FileTransfer": false,
+      "Upload": false
+    },
+    {
+      "Id": "user-management.getMyRoleProfile.get",
+      "Service": "user-management",
+      "Method": "GET",
+      "Path": "/api/v1/users/me/{role}-profile",
+      "Anonymous": false,
+      "FileTransfer": false,
+      "Upload": false
+    },
+    {
+      "Id": "user-management.replaceMyProfile.put",
+      "Service": "user-management",
+      "Method": "PUT",
       "Path": "/api/v1/users/me",
       "Anonymous": false,
       "FileTransfer": false,
@@ -1571,87 +1652,6 @@
       "Service": "vehicle-management",
       "Method": "PATCH",
       "Path": "/api/v1/schools/{schoolId}/vehicles/{vehicleId}",
-      "Anonymous": false,
-      "FileTransfer": false,
-      "Upload": false
-    },
-    {
-      "Id": "school-management.listSchoolInvitations.get",
-      "Service": "school-management",
-      "Method": "GET",
-      "Path": "/api/v1/schools/{schoolId}/invitations",
-      "Anonymous": false,
-      "FileTransfer": false,
-      "Upload": false
-    },
-    {
-      "Id": "learning-tracking.getTheoryLessonRoster.get",
-      "Service": "learning-tracking",
-      "Method": "GET",
-      "Path": "/api/v1/lessons/{lessonId}/theory-roster",
-      "Anonymous": false,
-      "FileTransfer": false,
-      "Upload": false
-    },
-    {
-      "Id": "learning-tracking.listTheoryLessonRecords.get",
-      "Service": "learning-tracking",
-      "Method": "GET",
-      "Path": "/api/v1/lessons/{lessonId}/theory-records",
-      "Anonymous": false,
-      "FileTransfer": false,
-      "Upload": false
-    },
-    {
-      "Id": "scheduling.listAssessmentAppointments.get",
-      "Service": "scheduling",
-      "Method": "GET",
-      "Path": "/api/v1/assessment-appointments",
-      "Anonymous": false,
-      "FileTransfer": false,
-      "Upload": false
-    },
-    {
-      "Id": "learning-tracking.getEnrollmentAssessmentDefinitions.get",
-      "Service": "learning-tracking",
-      "Method": "GET",
-      "Path": "/api/v1/student-trainings/{enrollmentId}/assessment-definitions",
-      "Anonymous": false,
-      "FileTransfer": false,
-      "Upload": false
-    },
-    {
-      "Id": "learning-tracking.getEnrollmentTopics.get",
-      "Service": "learning-tracking",
-      "Method": "GET",
-      "Path": "/api/v1/student-trainings/{enrollmentId}/topics",
-      "Anonymous": false,
-      "FileTransfer": false,
-      "Upload": false
-    },
-    {
-      "Id": "scheduling.getSchedulingRequestInputs.get",
-      "Service": "scheduling",
-      "Method": "GET",
-      "Path": "/api/v1/scheduling-requests/{requestId}/inputs",
-      "Anonymous": false,
-      "FileTransfer": false,
-      "Upload": false
-    },
-    {
-      "Id": "scheduling.listSchedulingRequests.get",
-      "Service": "scheduling",
-      "Method": "GET",
-      "Path": "/api/v1/scheduling-requests",
-      "Anonymous": false,
-      "FileTransfer": false,
-      "Upload": false
-    },
-    {
-      "Id": "scheduling.getScheduleProposal.get",
-      "Service": "scheduling",
-      "Method": "GET",
-      "Path": "/api/v1/scheduling-requests/{requestId}/proposals/{revision}",
       "Anonymous": false,
       "FileTransfer": false,
       "Upload": false

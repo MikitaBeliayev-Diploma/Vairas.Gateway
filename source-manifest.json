@@ -1,0 +1,49 @@
+{
+  "sources": [
+    {
+      "service": "authentication",
+      "path": "../Vairas.Authentication/api/authentication.openapi.json",
+      "sha256": "d55b069afccecdad4f8f41d86721b1ed3bb58d0b790786d6dcdb3b592e19e1f9"
+    },
+    {
+      "service": "user-management",
+      "path": "../Vairas.UserManagement/api/user-management.openapi.json",
+      "sha256": "fadfb7cac7be91049da21b83590d0f5a78fb16c11cfba5c7ecee74afbc348b74"
+    },
+    {
+      "service": "school-management",
+      "path": "../Vairas.SchoolManagement/api/school-management.openapi.json",
+      "sha256": "2575d91420c360350fe1d4a43a3c4f633178496cc090d321f288c7d259180ab8"
+    },
+    {
+      "service": "scheduling",
+      "path": "../Vairas.Scheduling/api/scheduling.openapi.json",
+      "sha256": "5490f8ec424227351d4b809d7ee5cf52912cc20fceaa61598ad64738c6d1500d"
+    },
+    {
+      "service": "vehicle-management",
+      "path": "../Vairas.VehicleManagement/api/vehicle-management.openapi.json",
+      "sha256": "bb609f8fec50c32d84db30d38845807724836340e2f4af1f563227e72a22f415"
+    },
+    {
+      "service": "learning-tracking",
+      "path": "../Vairas.LearningTracking/api/learning-tracking.openapi.json",
+      "sha256": "730a53d6d5aef219c95a8b9abeec43225ba69566b09f94059f7a2eb97b8e6ed7"
+    },
+    {
+      "service": "notifications",
+      "path": "../Vairas.Notifications/api/notifications.openapi.json",
+      "sha256": "eb329e162ad5f6a9a369bd2788f1410354dfded148c28d2a4239d6f3fcd09380"
+    },
+    {
+      "service": "document-management",
+      "path": "../Vairas.DocumentManagement/api/document-management.openapi.json",
+      "sha256": "1f6e50b066c0560515040c70557a63f0ce55543ee343825781f71e4adeacc04b"
+    },
+    {
+      "service": "chat",
+      "path": "../Vairas.ChatBackend/api/chat.openapi.json",
+      "sha256": "b4ab0f4b526f40ea1383b62cfd43e1c27bdeef357266fe08996a7bbbcb748468"
+    }
+  ]
+}
