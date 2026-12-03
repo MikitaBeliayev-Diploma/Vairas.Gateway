@@ -514,6 +514,15 @@
       "Upload": false
     },
     {
+      "Id": "learning-tracking.listReadinessDecisions.get",
+      "Service": "learning-tracking",
+      "Method": "GET",
+      "Path": "/api/v1/student-trainings/{enrollmentId}/readiness-decisions",
+      "Anonymous": false,
+      "FileTransfer": false,
+      "Upload": false
+    },
+    {
       "Id": "learning-tracking.declareManualReporting.post",
       "Service": "learning-tracking",
       "Method": "POST",

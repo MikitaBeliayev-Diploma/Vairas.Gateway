@@ -121,9 +121,11 @@ public sealed class ServiceSmokeTests
             var studentProfile = await Json(client, HttpMethod.Get, "/api/v1/users/me", studentToken);
             // Pre-existing enrollment is synthetic setup. Enrollment activation requires
             // Scheduling and is covered by its separate integration suite, not this smoke.
-            var enrollmentId = Guid.NewGuid(); var setupOperation = Guid.NewGuid(); var now = DateTimeOffset.UtcNow.AddMinutes(-1);
+            var enrollmentId = Guid.NewGuid(); var setupOperation = Guid.NewGuid();
             await using (var db = owners.OwnerDb())
             {
+                // Dated by the database clock like every School command (R.28); the host clock may run ahead of it.
+                var now = (await db.Database.SqlQueryRaw<DateTimeOffset>("SELECT clock_timestamp() AS \"Value\"").SingleAsync()).AddMinutes(-1);
                 db.Add(new SchoolOperation { SchoolId = school, OperationId = setupOperation, CommandName = "IsolatedGatewayFixture", TargetKind = "StudentEnrollment", TargetId = enrollmentId,
                     ActorUserId = owners.Administrator.UserId, Channel = OperationChannel.Internal, Status = OperationStatus.Committed, RequestFingerprint = new string('a', 64),
                     RequestedAt = now, ResolvedAt = now, AuthorityBasis = "Synthetic pre-existing enrollment", OutcomeCode = "TEST_ONLY" });
