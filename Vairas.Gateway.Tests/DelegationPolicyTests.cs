@@ -93,6 +93,7 @@ public sealed class DelegationPolicyTests
     [InlineData("scheduling", "/api/v1/practical-lessons/" + Lesson + "/rescheduling")]
     [InlineData("user-management", "/api/v1/users")]
     [InlineData("vehicle-management", "/api/v1/schools/" + Lesson + "/vehicles")]
+    [InlineData("document-management", "/api/v1/documents")]
     public async Task Business_writes_and_unpublished_owners_are_denied_with_every_read_preview_scope(string owner, string path)
     {
         var http = Delegated(owner, string.Join(' ', ReadPreviewDelegation.Scopes), path, "POST");
@@ -157,13 +158,14 @@ public sealed class DelegationPolicyTests
     [Fact]
     public void Route_and_resource_scope_tables_publish_only_read_preview_operations()
     {
-        Assert.Equal(7, ReadPreviewDelegation.Scopes.Length);
+        Assert.Equal(8, ReadPreviewDelegation.Scopes.Length);
         Assert.Contains(ReadPreviewDelegation.ContextScope, ReadPreviewDelegation.Scopes);
         Assert.Null(ReadPreviewDelegation.RouteScope("scheduling", "DELETE", "/api/v1/users/me/lessons"));
         Assert.Null(ReadPreviewDelegation.RouteScope("chat", "GET", "/api/v1/users/me"));
         Assert.Equal("mcp.get_my_lessons", ReadPreviewDelegation.RouteScope("scheduling", "GET", "/API/V1/USERS/ME/LESSONS/"));
         Assert.Equal(new[] { ReadPreviewDelegation.ContextScope }, ReadPreviewDelegation.ResourceScopes("user-management"));
-        Assert.Equal(new[] { "mcp.get_my_enrollments" }, ReadPreviewDelegation.ResourceScopes("school-management"));
+        Assert.Equal(new[] { "mcp.get_my_enrollments", "mcp.get_school_resources" }, ReadPreviewDelegation.ResourceScopes("school-management"));
+        Assert.Equal(new[] { "mcp.get_school_resources" }, ReadPreviewDelegation.ResourceScopes("vehicle-management"));
         Assert.Equal(4, ReadPreviewDelegation.ResourceScopes("scheduling").Length);
         Assert.Equal(new[] { "mcp.get_student_training_progress" }, ReadPreviewDelegation.ResourceScopes("learning-tracking"));
         Assert.Empty(ReadPreviewDelegation.ResourceScopes("document-management"));

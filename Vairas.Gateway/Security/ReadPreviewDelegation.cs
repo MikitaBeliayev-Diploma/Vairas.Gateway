@@ -11,7 +11,7 @@ internal static class ReadPreviewDelegation
     internal const string Grant = "urn:ietf:params:oauth:grant-type:token-exchange";
     internal const string AccessTokenType = "urn:ietf:params:oauth:token-type:access_token";
     internal const string ContextScope = "mcp.context.read";
-    internal static readonly string[] Tools = ["get_my_enrollments", "get_my_lessons", "get_student_training_progress", "find_available_lessons", "preview_lesson_booking", "preview_lesson_rescheduling"];
+    internal static readonly string[] Tools = ["get_my_enrollments", "get_my_lessons", "get_student_training_progress", "find_available_lessons", "preview_lesson_booking", "preview_lesson_rescheduling", "get_school_resources"];
     internal static string[] Scopes => [ContextScope, .. Tools.Select(t => "mcp." + t)];
     internal static bool Marked(ClaimsPrincipal user) => user.HasClaim(c => c.Type is "act" or "school_id" or "vairas_delegation");
     internal static DelegatedContext Parse(ClaimsPrincipal user, int depth)
@@ -38,6 +38,9 @@ internal static class ReadPreviewDelegation
             if (owner == "scheduling" && Is("/api/v1/users/me/lessons")) return "mcp.get_my_lessons";
             if (owner == "scheduling" && Is("/api/v1/schools/" + id + "/availability")) return "mcp.find_available_lessons";
             if (owner == "learning-tracking" && Is("/api/v1/student-trainings/" + id + "/progress")) return "mcp.get_student_training_progress";
+            // Names of the school's branches, groups, people and vehicles, so the assistant can resolve "Jonas" or "VRS001" to identifiers.
+            if (owner == "school-management" && Is("/api/v1/schools/" + id + "/(branches|groups|people)")) return "mcp.get_school_resources";
+            if (owner == "vehicle-management" && Is("/api/v1/schools/" + id + "/vehicles")) return "mcp.get_school_resources";
         }
         if (method == "POST" && owner == "scheduling")
         {
@@ -48,7 +51,8 @@ internal static class ReadPreviewDelegation
     }
     internal static string[] ResourceScopes(string owner) => owner switch
     {
-        "user-management" => [ContextScope], "school-management" => ["mcp.get_my_enrollments"],
+        "user-management" => [ContextScope], "school-management" => ["mcp.get_my_enrollments", "mcp.get_school_resources"],
+        "vehicle-management" => ["mcp.get_school_resources"],
         "scheduling" => ["mcp.get_my_lessons", "mcp.find_available_lessons", "mcp.preview_lesson_booking", "mcp.preview_lesson_rescheduling"],
         "learning-tracking" => ["mcp.get_student_training_progress"], _ => []
     };
@@ -79,7 +83,7 @@ internal static class ReadPreviewDelegation
             var scope = RouteScope(owner, http.Request.Method, path);
             if (scope is null || !context.Scopes.Contains(scope, StringComparer.Ordinal)) return false;
             if (scope is ContextScope or "mcp.get_my_enrollments") return true;
-            if (scope == "mcp.find_available_lessons")
+            if (scope is "mcp.find_available_lessons" or "mcp.get_school_resources")
             {
                 var segment = path.Split('/')[4];
                 return Guid.TryParse(segment, out var school) && school == context.School;
