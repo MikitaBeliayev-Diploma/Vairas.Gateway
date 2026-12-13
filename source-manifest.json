@@ -8,7 +8,7 @@
     {
       "service": "user-management",
       "path": "../Vairas.UserManagement/api/user-management.openapi.json",
-      "sha256": "fe7f74ae17f38b0cd78d09eae3d3164d7ace8a272b69ccce3dc1678ae85a98d9"
+      "sha256": "0c6c58976e0bf4323b0ea3b0e7ef22dbb0aed2dffe45fee09d99b21669f491c8"
     },
     {
       "service": "school-management",
