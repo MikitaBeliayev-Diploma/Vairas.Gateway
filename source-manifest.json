@@ -23,7 +23,7 @@
     {
       "service": "vehicle-management",
       "path": "../Vairas.VehicleManagement/api/vehicle-management.openapi.json",
-      "sha256": "bb609f8fec50c32d84db30d38845807724836340e2f4af1f563227e72a22f415"
+      "sha256": "b3172b982c4da09fc6574a0b1145591b0f75de1bbec50362f5983fe9b5d104b3"
     },
     {
       "service": "learning-tracking",
