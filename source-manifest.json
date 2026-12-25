@@ -3,7 +3,7 @@
     {
       "service": "authentication",
       "path": "../Vairas.Authentication/api/authentication.openapi.json",
-      "sha256": "d55b069afccecdad4f8f41d86721b1ed3bb58d0b790786d6dcdb3b592e19e1f9"
+      "sha256": "2aa535da5ecb448911194cd4ce87ad970d56901ef044b70be57b6dfd48be99aa"
     },
     {
       "service": "user-management",

@@ -22,9 +22,10 @@ using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Npgsql;
 using NUnit.Framework;
 using Testcontainers.PostgreSql;
-using Vairas.Authentication.Business;
-using Vairas.Authentication.Domain;
-using Vairas.Authentication.Persistance;
+using Vairas.Authentication.Business.Interfaces;
+using Vairas.Authentication.Business.Models;
+using Vairas.Authentication.Domain.Entities;
+using Vairas.Authentication.Persistence.DataAccess;
 using Vairas.DocumentManagement.Business;
 using DocumentsApi::Vairas.DocumentManagement.Integrations;
 using Vairas.DocumentManagement.Persistance;
@@ -107,7 +108,7 @@ public sealed class ServiceSmokeTests
                 await using var db = new AuthDbContext(new DbContextOptionsBuilder<AuthDbContext>().UseNpgsql(owners.AuthOwner).Options);
                 var delivery = await (from d in db.Set<ChallengeDelivery>() join c in db.Set<AccountChallenge>() on d.ChallengeId equals c.ChallengeId where c.LoginEmail == email select d).SingleAsync();
                 var mail = JsonSerializer.Deserialize<ChallengeMail>(scope.ServiceProvider.GetRequiredService<ISecretProtector>().Unprotect("mail", delivery.ProtectedPayload!))!;
-                await scope.ServiceProvider.GetRequiredService<IAuthenticationService>().CompleteAsync(new(mail.Token, null), new(Guid.NewGuid()), default);
+                await scope.ServiceProvider.GetRequiredService<IAccountChallengeService>().CompleteAsync(new(mail.Token, null), new(Guid.NewGuid()), default);
             }
             var tokens = await Json(client, HttpMethod.Post, "/api/v1/auth/login", null, new { email, password });
             var userToken = tokens.GetProperty("accessToken").GetString()!;
