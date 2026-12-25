@@ -38,7 +38,7 @@
     {
       "service": "document-management",
       "path": "../Vairas.DocumentManagement/api/document-management.openapi.json",
-      "sha256": "164929df9a51d8553287ae83ef1efc1694627958feeccb34d9a1a48289b03d0f"
+      "sha256": "9987781558a9bfe1b56c1e28ef8031a07f3911cf67e4e12e4cb89effc2779194"
     },
     {
       "service": "chat",
