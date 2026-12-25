@@ -33,7 +33,7 @@
     {
       "service": "notifications",
       "path": "../Vairas.Notifications/api/notifications.openapi.json",
-      "sha256": "eb329e162ad5f6a9a369bd2788f1410354dfded148c28d2a4239d6f3fcd09380"
+      "sha256": "4c1d58dd03b5c481ece7e5a66c832ad257441ebb04428cea69fabe5f88ecf948"
     },
     {
       "service": "document-management",
