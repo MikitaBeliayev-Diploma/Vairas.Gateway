@@ -26,10 +26,17 @@ using Vairas.Authentication.Business.Interfaces;
 using Vairas.Authentication.Business.Models;
 using Vairas.Authentication.Domain.Entities;
 using Vairas.Authentication.Persistence.DataAccess;
-using Vairas.DocumentManagement.Business;
-using DocumentsApi::Vairas.DocumentManagement.Integrations;
-using Vairas.DocumentManagement.Persistance;
+using Vairas.DocumentManagement.Business.Interfaces;
+using Vairas.DocumentManagement.Business.Models;
+using Vairas.DocumentManagement.Business.Options;
+using DocumentsApi::Vairas.DocumentManagement.Controllers.Common.Requests;
+using DocumentsApi::Vairas.DocumentManagement.Controllers.DocumentGeneration.Requests;
+using DocumentsApi::Vairas.DocumentManagement.Controllers.DocumentTemplates.Requests;
+using DocumentsApi::Vairas.DocumentManagement.Rendering;
+using Vairas.DocumentManagement.Persistence.DataAccess;
 using Vairas.SchoolManagement.Domain;
+using DocumentKind = Vairas.DocumentManagement.Domain.Entities.DocumentKind;
+using ScanStatus = Vairas.DocumentManagement.Domain.Entities.ScanStatus;
 using EnvironmentFixture = SchoolTests::Vairas.SchoolManagement.Tests.IntegrationEnvironment;
 using UserJwt = UserApi::Vairas.UserManagement.Configuration.Options.JwtOptions;
 
@@ -70,12 +77,12 @@ public sealed class ServiceSmokeTests
             await EnvironmentFixture.Sql(admin, $"CREATE DATABASE {database} OWNER {ownerRole}");
             string Connection(string role) => new NpgsqlConnectionStringBuilder(admin) { Database = database, Username = role, Password = secret }.ConnectionString;
             await using (var db = new DocumentDbContext(new DbContextOptionsBuilder<DocumentDbContext>().UseNpgsql(Connection(ownerRole)).Options)) await db.Database.MigrateAsync();
-            var grants = Vairas.DocumentManagement.Persistance.Migrations.Sql.Read("runtime-grants.sql");
+            var grants = Vairas.DocumentManagement.Persistence.Migrations.SqlScripts.Read("runtime-grants.sql");
             grants = grants.Replace("v_document_management_migration", ownerRole).Replace("v_document_management_runtime", runtimeRole).Replace("v_document_management_delivery", deliveryRole);
             await EnvironmentFixture.Sql(Connection(ownerRole), grants);
             var documentsConfig = new Dictionary<string, string?>
             {
-                ["ConnectionStrings:DocumentManagement"] = Connection(runtimeRole), ["Documents:WorkersEnabled"] = "false", ["Dependencies:ClientSecret"] = owners.Secret,
+                ["ConnectionStrings:DocumentManagement"] = Connection(runtimeRole), ["ConnectionStrings:Delivery"] = Connection(deliveryRole), ["Documents:WorkersEnabled"] = "false", ["Dependencies:ClientSecret"] = owners.Secret,
                 ["Dependencies:Scope"] = "identity.validate profiles.status.read profiles.binding.read profiles.documents.read school.documents.read"
             };
             await using var documentsFactory = new DocumentsFactory(backend, owners, documentsConfig);
@@ -138,7 +145,7 @@ public sealed class ServiceSmokeTests
             var templateId = template.GetProperty("templateId").GetGuid();
             using var upload = new HttpRequestMessage(HttpMethod.Post, $"/api/v1/schools/{school}/document-files?purpose=Template");
             upload.Headers.Authorization = new("Bearer", actor); upload.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString());
-            var form = new MultipartFormDataContent(); form.Add(new ByteArrayContent(DocxRenderer.DemoTemplate("TrainingContract")), "file", "synthetic.docx"); upload.Content = form;
+            var form = new MultipartFormDataContent(); form.Add(new ByteArrayContent(DemoTemplates.Create(DocumentKind.TrainingContract)), "file", "synthetic.docx"); upload.Content = form;
             using var uploaded = await client.SendAsync(upload); Assert.That(uploaded.StatusCode, Is.EqualTo(HttpStatusCode.Created), await uploaded.Content.ReadAsStringAsync());
             var file = await uploaded.Content.ReadFromJsonAsync<JsonElement>();
             template = await Json(client, HttpMethod.Post, $"/api/v1/schools/{school}/document-templates/{templateId}/versions", actor, new { fileId = file.GetProperty("fileId").GetGuid(), expectedRevision = template.GetProperty("revision").GetInt64() }, HttpStatusCode.Created);
@@ -146,7 +153,7 @@ public sealed class ServiceSmokeTests
             await Json(client, HttpMethod.Post, $"/api/v1/schools/{school}/document-templates/{templateId}/versions/{templateVersion}/activate", actor, new RevisionRequest(template.GetProperty("revision").GetInt64(), "Activate synthetic fixture."));
             var job = await Json(client, HttpMethod.Post, $"/api/v1/schools/{school}/contracts", actor, new GenerateContractRequest(enrollmentId, templateId), HttpStatusCode.Accepted);
             var jobId = job.GetProperty("jobId").GetGuid();
-            using (var scope = documentsFactory.Services.CreateScope()) await scope.ServiceProvider.GetRequiredService<DocumentService>().ProcessJobAsync(school, jobId, default);
+            using (var scope = documentsFactory.Services.CreateScope()) await scope.ServiceProvider.GetRequiredService<IGenerationJobProcessor>().ProcessAsync(school, jobId, default);
             job = await Json(client, HttpMethod.Get, $"/api/v1/document-jobs/{jobId}?schoolId={school}", actor);
             Assert.That(job.GetProperty("status").GetString(), Is.EqualTo("Completed"), job.GetRawText());
             var document = job.GetProperty("documentId").GetGuid();
@@ -216,11 +223,13 @@ public sealed class ServiceSmokeTests
         {
             var root = Path.Combine(backend, "Vairas.DocumentManagement", "Vairas.DocumentManagement");
             builder.UseEnvironment("Testing").UseContentRoot(root);
+            // The service reads its connection strings before the host is built; only host settings are visible that early.
+            foreach (var (key, value) in config.Where(p => p.Key.StartsWith("ConnectionStrings:", StringComparison.Ordinal))) builder.UseSetting(key, value);
             builder.ConfigureAppConfiguration((_, configuration) => { configuration.Sources.Clear(); configuration.AddJsonFile(Path.Combine(root, "appsettings.json")).AddInMemoryCollection(config); });
             builder.ConfigureLogging(logging => logging.ClearProviders());
             builder.ConfigureServices(services =>
             {
-                services.AddSingleton<IPrivateFiles, Files>(); services.AddSingleton<IFileScanner, Scanner>(); services.AddSingleton<IDocumentRenderer, Renderer>();
+                services.AddSingleton<IFileStorage, Files>(); services.AddSingleton<IFileScanner, Scanner>(); services.AddSingleton<IDocumentRenderer, Renderer>();
                 services.AddHttpClient("dependencies").ConfigurePrimaryHttpMessageHandler(() => new Dependencies(owners));
                 foreach (var scheme in new[] { "User", "Workload" }) services.Configure<JwtBearerOptions>(scheme, options => options.ConfigurationManager = Metadata(owners.Auth));
             });
@@ -237,18 +246,18 @@ public sealed class ServiceSmokeTests
             return await target.SendAsync(copy, ct);
         }
     }
-    private sealed class Files : IPrivateFiles
+    private sealed class Files : IFileStorage
     {
         private readonly Dictionary<string, byte[]> files = [];
         public Task PutAsync(string key, byte[] bytes, string mediaType, CancellationToken ct) { files.Add(key, bytes); return Task.CompletedTask; }
         public Task<byte[]> GetAsync(string key, long expectedSize, CancellationToken ct) => Task.FromResult(files[key]);
     }
-    private sealed class Scanner : IFileScanner { public Task<string> ScanAsync(byte[] bytes, CancellationToken ct) => Task.FromResult("Clean"); }
+    private sealed class Scanner : IFileScanner { public Task<ScanStatus> ScanAsync(byte[] bytes, CancellationToken ct) => Task.FromResult(ScanStatus.Clean); }
     private sealed class Renderer : IDocumentRenderer
     {
         public static readonly byte[] Pdf = "%PDF-1.7 Synthetic Gateway contract transport fixture"u8.ToArray();
         private readonly DocxRenderer renderer = new(new(), new());
-        public void ValidateTemplate(byte[] bytes, string kind) => renderer.ValidateTemplate(bytes, kind);
+        public void ValidateTemplate(byte[] bytes, DocumentKind? kind) => renderer.ValidateTemplate(bytes, kind);
         public Task<RenderOutput> RenderAsync(byte[] bytes, RenderBasis basis, CancellationToken ct) => Task.FromResult(new RenderOutput(renderer.Fill(bytes, basis), Pdf, "gateway-smoke-fixture"));
     }
 }
