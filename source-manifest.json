@@ -18,7 +18,7 @@
     {
       "service": "scheduling",
       "path": "../Vairas.Scheduling/api/scheduling.openapi.json",
-      "sha256": "5490f8ec424227351d4b809d7ee5cf52912cc20fceaa61598ad64738c6d1500d"
+      "sha256": "ab2bae21793942df030152d63687384c711911ac1d15e958c46eabe3dae17306"
     },
     {
       "service": "vehicle-management",
