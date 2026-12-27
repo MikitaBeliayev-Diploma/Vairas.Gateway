@@ -13,7 +13,7 @@
     {
       "service": "school-management",
       "path": "../Vairas.SchoolManagement/api/school-management.openapi.json",
-      "sha256": "2575d91420c360350fe1d4a43a3c4f633178496cc090d321f288c7d259180ab8"
+      "sha256": "878f7672dddf8fb1a1134483e33aa5ab8496a4b2ddcbaf5e8ee1d31dfe4c274a"
     },
     {
       "service": "scheduling",

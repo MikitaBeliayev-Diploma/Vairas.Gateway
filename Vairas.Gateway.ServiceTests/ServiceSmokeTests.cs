@@ -34,10 +34,10 @@ using DocumentsApi::Vairas.DocumentManagement.Controllers.DocumentGeneration.Req
 using DocumentsApi::Vairas.DocumentManagement.Controllers.DocumentTemplates.Requests;
 using DocumentsApi::Vairas.DocumentManagement.Rendering;
 using Vairas.DocumentManagement.Persistence.DataAccess;
-using Vairas.SchoolManagement.Domain;
+using Vairas.SchoolManagement.Domain.Entities;
 using DocumentKind = Vairas.DocumentManagement.Domain.Entities.DocumentKind;
 using ScanStatus = Vairas.DocumentManagement.Domain.Entities.ScanStatus;
-using EnvironmentFixture = SchoolTests::Vairas.SchoolManagement.Tests.IntegrationEnvironment;
+using EnvironmentFixture = SchoolTests::Vairas.SchoolManagement.Tests.Infrastructure.IntegrationEnvironment;
 using UserJwt = UserApi::Vairas.UserManagement.Configuration.Options.JwtOptions;
 
 namespace Vairas.Gateway.ServiceTests;
