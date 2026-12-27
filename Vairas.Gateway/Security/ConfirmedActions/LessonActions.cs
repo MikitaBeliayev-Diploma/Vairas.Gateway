@@ -4,7 +4,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Vairas.ConfirmedActions;
+namespace Vairas.Gateway.Security.ConfirmedActions;
 
 public static class LessonActions
 {

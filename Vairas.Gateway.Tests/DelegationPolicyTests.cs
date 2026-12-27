@@ -2,8 +2,8 @@ using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Http;
-using Vairas.ConfirmedActions;
-using Vairas.Delegation;
+using Vairas.Gateway.Security.ConfirmedActions;
+using Vairas.Gateway.Security.Delegation;
 using Xunit;
 
 namespace Vairas.Gateway.Tests;

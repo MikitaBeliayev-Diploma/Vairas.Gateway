@@ -4,7 +4,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Http;
 
-namespace Vairas.Delegation;
+namespace Vairas.Gateway.Security.Delegation;
 internal static class ReadPreviewDelegation
 {
     internal const string Profile = "ReadPreviewV1";
@@ -62,18 +62,18 @@ internal static class ReadPreviewDelegation
         try
         {
             if (http.User.Identity?.IsAuthenticated != true) return false;
-            if (Vairas.ConfirmedActions.LessonActions.IsExecution(http.User))
+            if (Vairas.Gateway.Security.ConfirmedActions.LessonActions.IsExecution(http.User))
             {
-                var binding = Vairas.ConfirmedActions.LessonActions.Parse(http.User, 2);
+                var binding = Vairas.Gateway.Security.ConfirmedActions.LessonActions.Parse(http.User, 2);
                 var expected = binding.Kind == "Booking" ? "/api/v1/lessons/confirmed-bookings" : "/api/v1/lessons/confirmed-reschedulings";
                 if (owner != "scheduling" || http.Request.Method != "POST" || http.Request.Path != expected || http.User.FindAll("aud").ToArray() is not { Length: 1 } executionAudiences || executionAudiences[0].Value != "vairas-scheduling") return false;
                 if (!checkBody) return true;
                 http.Request.EnableBuffering(65536, 65536);
                 try
                 {
-                    var action = await JsonSerializer.DeserializeAsync<Vairas.ConfirmedActions.LessonAction>(http.Request.Body, Vairas.ConfirmedActions.LessonActions.Json, http.RequestAborted);
+                    var action = await JsonSerializer.DeserializeAsync<Vairas.Gateway.Security.ConfirmedActions.LessonAction>(http.Request.Body, Vairas.Gateway.Security.ConfirmedActions.LessonActions.Json, http.RequestAborted);
                     if (action is null || action.Binding != binding || http.Request.Headers["Idempotency-Key"].ToString() != binding.OperationId.ToString("D")) return false;
-                    Vairas.ConfirmedActions.LessonActions.Validate(action); return true;
+                    Vairas.Gateway.Security.ConfirmedActions.LessonActions.Validate(action); return true;
                 }
                 finally { http.Request.Body.Position = 0; }
             }

@@ -34,7 +34,7 @@ public static class GatewayApplication
         app.UseCors("browser");
         app.Use((http, next) => http.RequestServices.GetRequiredService<IngressLimiter>().InvokeAsync(http, next));
         app.Use(RouteAuthentication.AuthenticateAsync);
-        app.Use((http, next) => Vairas.Delegation.ReadPreviewDelegation.EnforceAsync(http, next, http.GetEndpoint()?.Metadata.GetMetadata<Yarp.ReverseProxy.Model.RouteModel>()?.Config.ClusterId ?? "", false));
+        app.Use((http, next) => Security.Delegation.ReadPreviewDelegation.EnforceAsync(http, next, http.GetEndpoint()?.Metadata.GetMetadata<Yarp.ReverseProxy.Model.RouteModel>()?.Config.ClusterId ?? "", false));
         app.UseRateLimiter();
         app.UseAuthorization();
         app.UseRequestTimeouts();

@@ -4,6 +4,6 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Http;
 
-namespace Vairas.Delegation;
+namespace Vairas.Gateway.Security.Delegation;
 
 internal sealed record DelegatedContext(Guid Identity, Guid Session, Guid School, string[] Scopes);
