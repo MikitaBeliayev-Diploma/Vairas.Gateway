@@ -1,45 +1,3 @@
-extern alias DocumentsApi;
-extern alias GatewayApi;
-extern alias SchoolTests;
-extern alias UserApi;
-using System.Net;
-using System.Net.Http.Json;
-using System.Security.Cryptography;
-using System.Text.Json;
-using DocumentsApi::Vairas.DocumentManagement.Controllers.Common.Requests;
-using DocumentsApi::Vairas.DocumentManagement.Controllers.DocumentGeneration.Requests;
-using DocumentsApi::Vairas.DocumentManagement.Controllers.DocumentTemplates.Requests;
-using DocumentsApi::Vairas.DocumentManagement.Rendering;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Hosting.Server;
-using Microsoft.AspNetCore.Hosting.Server.Features;
-using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc.Testing;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
-using Microsoft.IdentityModel.Protocols;
-using Microsoft.IdentityModel.Protocols.OpenIdConnect;
-using Npgsql;
-using NUnit.Framework;
-using Testcontainers.PostgreSql;
-using Vairas.Authentication.Business.Interfaces;
-using Vairas.Authentication.Business.Models;
-using Vairas.Authentication.Domain.Entities;
-using Vairas.Authentication.Persistence.DataAccess;
-using Vairas.DocumentManagement.Business.Interfaces;
-using Vairas.DocumentManagement.Business.Models;
-using Vairas.DocumentManagement.Business.Options;
-using Vairas.DocumentManagement.Persistence.DataAccess;
-using Vairas.SchoolManagement.Domain.Entities;
-using DocumentKind = Vairas.DocumentManagement.Domain.Entities.DocumentKind;
-using EnvironmentFixture = SchoolTests::Vairas.SchoolManagement.Tests.Infrastructure.IntegrationEnvironment;
-using ScanStatus = Vairas.DocumentManagement.Domain.Entities.ScanStatus;
-using UserJwt = UserApi::Vairas.UserManagement.Configuration.Options.JwtOptions;
-
 namespace Vairas.Gateway.ServiceTests;
 
 // These tests use real owner applications/DBs, with TCP adapters in front of their
@@ -104,13 +62,16 @@ public sealed class ServiceSmokeTests
             }
 
             await EnvironmentFixture.Sql(admin, $"CREATE DATABASE {database} OWNER {ownerRole}");
-            string Connection(string role) =>
-                new NpgsqlConnectionStringBuilder(admin)
+            string Connection(string role)
+            {
+                return new NpgsqlConnectionStringBuilder(admin)
                 {
                     Database = database,
                     Username = role,
                     Password = secret,
                 }.ConnectionString;
+            }
+
             await using (
                 var db = new DocumentDbContext(
                     new DbContextOptionsBuilder<DocumentDbContext>().UseNpgsql(Connection(ownerRole)).Options
@@ -153,27 +114,24 @@ public sealed class ServiceSmokeTests
                 destinations[name] = Address(bridge) + "/";
             }
             var gatewayDirectory = Path.Combine(backend, "Vairas.Gateway", "Vairas.Gateway");
-            await using var gateway = GatewayApi::Vairas.Gateway.GatewayApplication.Build(
-                ["--environment", "Development"],
-                builder =>
+            await using var gateway = GatewayApplication.Build(["--environment", "Development"], builder =>
+            {
+                builder.Configuration.Sources.Clear();
+                builder
+                    .Configuration.AddJsonFile(Path.Combine(gatewayDirectory, "appsettings.json"))
+                    .AddJsonFile(Path.Combine(gatewayDirectory, "routes.json"));
+                builder.Configuration.AddInMemoryCollection(
+                    destinations.ToDictionary(p => $"Gateway:Services:{p.Key}:Address", p => (string?)p.Value)
+                );
+                builder.Configuration["AllowedHosts"] = "127.0.0.1";
+                builder.WebHost.UseUrls("http://127.0.0.1:0");
+                foreach (var service in GatewayServices.ServiceNames)
                 {
-                    builder.Configuration.Sources.Clear();
-                    builder
-                        .Configuration.AddJsonFile(Path.Combine(gatewayDirectory, "appsettings.json"))
-                        .AddJsonFile(Path.Combine(gatewayDirectory, "routes.json"));
-                    builder.Configuration.AddInMemoryCollection(
-                        destinations.ToDictionary(p => $"Gateway:Services:{p.Key}:Address", p => (string?)p.Value)
+                    builder.Services.Configure<JwtBearerOptions>(service, options =>
+                        options.ConfigurationManager = IssuerMetadata.Of(owners.Auth)
                     );
-                    builder.Configuration["AllowedHosts"] = "127.0.0.1";
-                    builder.WebHost.UseUrls("http://127.0.0.1:0");
-                    foreach (var service in GatewayApi::Vairas.Gateway.Configuration.ProxyConfiguration.ServiceNames)
-                    {
-                        builder.Services.Configure<JwtBearerOptions>(service, options =>
-                            options.ConfigurationManager = Metadata(owners.Auth)
-                        );
-                    }
                 }
-            );
+            });
             await gateway.StartAsync();
             using var client = new HttpClient { BaseAddress = new(Address(gateway)) };
             documentsFactory.Services.GetRequiredService<DocumentOptions>().PublicOrigin = Address(gateway);
@@ -370,7 +328,7 @@ public sealed class ServiceSmokeTests
                     await content.Content.ReadAsStringAsync()
                 );
                 Assert.That(content.Content.Headers.ContentType?.MediaType, Is.EqualTo("application/pdf"));
-                Assert.That(await content.Content.ReadAsByteArrayAsync(), Is.EqualTo(Renderer.Pdf));
+                Assert.That(await content.Content.ReadAsByteArrayAsync(), Is.EqualTo(DocumentAdapters.Pdf));
             }
             await Json(client, HttpMethod.Get, downloadUrl, studentToken, expected: HttpStatusCode.NotFound);
             await Json(client, HttpMethod.Get, downloadUrl, null, expected: HttpStatusCode.Unauthorized);
@@ -434,15 +392,10 @@ public sealed class ServiceSmokeTests
         return string.IsNullOrEmpty(text) ? default : JsonDocument.Parse(text).RootElement.Clone();
     }
 
-    private static string Address(WebApplication app) =>
-        app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single();
-
-    private static ConfigurationManager<OpenIdConnectConfiguration> Metadata(HttpClient auth) =>
-        new(
-            "https://localhost:7100/.well-known/openid-configuration",
-            new OpenIdConnectConfigurationRetriever(),
-            new HttpDocumentRetriever(auth) { RequireHttps = true }
-        );
+    private static string Address(WebApplication app)
+    {
+        return app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single();
+    }
 
     private static async Task<WebApplication> BridgeAsync(HttpClient target)
     {
@@ -491,105 +444,5 @@ public sealed class ServiceSmokeTests
         });
         await app.StartAsync();
         return app;
-    }
-
-    private sealed class DocumentsFactory(string backend, EnvironmentFixture owners, Dictionary<string, string?> config)
-        : WebApplicationFactory<DocumentsApi::Program>
-    {
-        protected override void ConfigureWebHost(IWebHostBuilder builder)
-        {
-            var root = Path.Combine(backend, "Vairas.DocumentManagement", "Vairas.DocumentManagement");
-            builder.UseEnvironment("Testing").UseContentRoot(root);
-            // The service reads its connection strings before the host is built; only host settings are visible that early.
-            foreach (
-                var (key, value) in config.Where(p => p.Key.StartsWith("ConnectionStrings:", StringComparison.Ordinal))
-            )
-            {
-                builder.UseSetting(key, value);
-            }
-
-            builder.ConfigureAppConfiguration(
-                (_, configuration) =>
-                {
-                    configuration.Sources.Clear();
-                    configuration.AddJsonFile(Path.Combine(root, "appsettings.json")).AddInMemoryCollection(config);
-                }
-            );
-            builder.ConfigureLogging(logging => logging.ClearProviders());
-            builder.ConfigureServices(services =>
-            {
-                services.AddSingleton<IFileStorage, Files>();
-                services.AddSingleton<IFileScanner, Scanner>();
-                services.AddSingleton<IDocumentRenderer, Renderer>();
-                services
-                    .AddHttpClient("dependencies")
-                    .ConfigurePrimaryHttpMessageHandler(() => new Dependencies(owners));
-                foreach (var scheme in new[] { "User", "Workload" })
-                {
-                    services.Configure<JwtBearerOptions>(scheme, options =>
-                        options.ConfigurationManager = Metadata(owners.Auth)
-                    );
-                }
-            });
-        }
-    }
-
-    private sealed class Dependencies(EnvironmentFixture owners) : HttpMessageHandler
-    {
-        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
-        {
-            var target = request.RequestUri!.Port switch
-            {
-                7100 => owners.Auth,
-                7001 => owners.Users,
-                7200 => owners.Client,
-                _ => throw new InvalidOperationException("Unexpected owner."),
-            };
-            using var copy = new HttpRequestMessage(request.Method, request.RequestUri);
-            foreach (var header in request.Headers)
-            {
-                copy.Headers.TryAddWithoutValidation(header.Key, header.Value);
-            }
-
-            if (request.Content is not null)
-            {
-                copy.Content = new ByteArrayContent(await request.Content.ReadAsByteArrayAsync(ct));
-                foreach (var header in request.Content.Headers)
-                {
-                    copy.Content.Headers.TryAddWithoutValidation(header.Key, header.Value);
-                }
-            }
-            return await target.SendAsync(copy, ct);
-        }
-    }
-
-    private sealed class Files : IFileStorage
-    {
-        private readonly Dictionary<string, byte[]> files = [];
-
-        public Task PutAsync(string key, byte[] bytes, string mediaType, CancellationToken ct)
-        {
-            files.Add(key, bytes);
-            return Task.CompletedTask;
-        }
-
-        public Task<byte[]> GetAsync(string key, long expectedSize, CancellationToken ct) =>
-            Task.FromResult(files[key]);
-    }
-
-    private sealed class Scanner : IFileScanner
-    {
-        public Task<ScanStatus> ScanAsync(byte[] bytes, CancellationToken ct) => Task.FromResult(ScanStatus.Clean);
-    }
-
-    private sealed class Renderer : IDocumentRenderer
-    {
-        public static readonly byte[] Pdf = "%PDF-1.7 Synthetic Gateway contract transport fixture"u8.ToArray();
-        private readonly DocxRenderer renderer = new(new(), new());
-
-        public void ValidateTemplate(byte[] bytes, DocumentKind? kind) => renderer.ValidateTemplate(bytes, kind);
-
-        public Task<RenderOutput> RenderAsync(byte[] bytes, RenderBasis basis, CancellationToken ct) =>
-            Task.FromResult(new RenderOutput(renderer.Fill(bytes, basis), Pdf, "gateway-smoke-fixture"));
     }
 }
