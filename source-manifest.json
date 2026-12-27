@@ -28,7 +28,7 @@
     {
       "service": "learning-tracking",
       "path": "../Vairas.LearningTracking/api/learning-tracking.openapi.json",
-      "sha256": "734ae89246e1beac23baf1b9f9a316ff05b15a863c501edca9a33d8ee0c66a16"
+      "sha256": "08f379e355057b849abc2d1e92161ee8193813683b35e97fb61649562c13ef2a"
     },
     {
       "service": "notifications",
