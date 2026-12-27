@@ -1,10 +1,10 @@
 # Vairas.Gateway — code coverage
 
-**Line coverage 99.14 %** (459/463 executable lines), branch coverage 94.97 % — threshold 70 % **met**. Generated 2026-11-25.
+**Line coverage 97.72 %** (899/920 executable lines), branch coverage 94.44 % — threshold 70 % **met**. Generated 2026-12-27.
 
 | Assembly | Line % | Lines | Branch % |
 |---|---:|---:|---:|
-| Vairas.Gateway | 99.14 | 459/463 | 94.97 |
+| Vairas.Gateway | 97.72 | 899/920 | 94.44 |
 
 ## How it was measured
 
@@ -29,10 +29,10 @@ py -3 local/coverage.py --services Vairas.Gateway --filter "TestCategory!=Broker
 | File | Line % | Lines |
 |---|---:|---:|
 | `Program.cs` | 0.0 | 0/1 |
-| `Configuration/ConfigureRequestTimeouts.cs` | 91.67 | 11/12 |
-| `Configuration/ConfigureAuthentication.cs` | 97.62 | 41/42 |
-| `Security/LessonActions.cs` | 98.36 | 60/61 |
-| `Security/ReadPreviewDelegation.cs` | 100.0 | 80/80 |
-| `GatewayApplication.cs` | 100.0 | 43/43 |
-| `GatewayProblems.cs` | 100.0 | 10/10 |
-| `IngressLimiter.cs` | 100.0 | 22/22 |
+| `Configuration/TelemetryConfiguration.cs` | 73.91 | 17/23 |
+| `Configuration/RequestTimeoutsConfiguration.cs` | 83.33 | 25/30 |
+| `Utils/HttpContextExtensions.cs` | 90.62 | 29/32 |
+| `Configuration/AuthenticationConfiguration.cs` | 92.75 | 64/69 |
+| `Security/ConfirmedActions/LessonActions.cs` | 98.36 | 60/61 |
+| `Configuration/CorsConfiguration.cs` | 100.0 | 26/26 |
+| `Configuration/ForwardedHeadersConfiguration.cs` | 100.0 | 30/30 |

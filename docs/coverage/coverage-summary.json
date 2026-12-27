@@ -1,26 +1,26 @@
 {
   "service": "Vairas.Gateway",
-  "generated": "2026-11-25",
+  "generated": "2026-12-27",
   "tool": "coverlet (XPlat Code Coverage) via Backend/local/coverage.py",
   "filter": "TestCategory!=Broker (broker tests need the Service Bus emulator and run in local/test_all.py)",
   "threshold": 70,
   "thresholdMet": true,
   "total": {
-    "lines": 463,
-    "covered": 459,
+    "lines": 920,
+    "covered": 899,
     "branches": 576,
-    "branchesCovered": 547,
-    "linePercent": 99.14,
-    "branchPercent": 94.97
+    "branchesCovered": 544,
+    "linePercent": 97.72,
+    "branchPercent": 94.44
   },
   "assemblies": {
     "Vairas.Gateway": {
-      "lines": 463,
-      "covered": 459,
+      "lines": 920,
+      "covered": 899,
       "branches": 576,
-      "branchesCovered": 547,
-      "linePercent": 99.14,
-      "branchPercent": 94.97
+      "branchesCovered": 544,
+      "linePercent": 97.72,
+      "branchPercent": 94.44
     }
   },
   "files": {
@@ -32,23 +32,39 @@
       "linePercent": 0.0,
       "branchPercent": 100.0
     },
-    "Configuration/ConfigureRequestTimeouts.cs": {
-      "lines": 12,
-      "covered": 11,
+    "Configuration/TelemetryConfiguration.cs": {
+      "lines": 23,
+      "covered": 17,
+      "branches": 4,
+      "branchesCovered": 2,
+      "linePercent": 73.91,
+      "branchPercent": 50.0
+    },
+    "Configuration/RequestTimeoutsConfiguration.cs": {
+      "lines": 30,
+      "covered": 25,
       "branches": 2,
       "branchesCovered": 2,
-      "linePercent": 91.67,
+      "linePercent": 83.33,
       "branchPercent": 100.0
     },
-    "Configuration/ConfigureAuthentication.cs": {
-      "lines": 42,
-      "covered": 41,
+    "Utils/HttpContextExtensions.cs": {
+      "lines": 32,
+      "covered": 29,
+      "branches": 14,
+      "branchesCovered": 11,
+      "linePercent": 90.62,
+      "branchPercent": 78.57
+    },
+    "Configuration/AuthenticationConfiguration.cs": {
+      "lines": 69,
+      "covered": 64,
       "branches": 14,
       "branchesCovered": 13,
-      "linePercent": 97.62,
+      "linePercent": 92.75,
       "branchPercent": 92.86
     },
-    "Security/LessonActions.cs": {
+    "Security/ConfirmedActions/LessonActions.cs": {
       "lines": 61,
       "covered": 60,
       "branches": 88,
@@ -56,111 +72,23 @@
       "linePercent": 98.36,
       "branchPercent": 94.32
     },
-    "Security/ReadPreviewDelegation.cs": {
-      "lines": 80,
-      "covered": 80,
-      "branches": 142,
-      "branchesCovered": 135,
-      "linePercent": 100.0,
-      "branchPercent": 95.07
-    },
-    "GatewayApplication.cs": {
-      "lines": 43,
-      "covered": 43,
-      "branches": 10,
-      "branchesCovered": 10,
-      "linePercent": 100.0,
-      "branchPercent": 100.0
-    },
-    "GatewayProblems.cs": {
-      "lines": 10,
-      "covered": 10,
-      "branches": 6,
-      "branchesCovered": 5,
-      "linePercent": 100.0,
-      "branchPercent": 83.33
-    },
-    "IngressLimiter.cs": {
-      "lines": 22,
-      "covered": 22,
-      "branches": 22,
-      "branchesCovered": 18,
-      "linePercent": 100.0,
-      "branchPercent": 81.82
-    },
-    "RequestBoundary.cs": {
-      "lines": 47,
-      "covered": 47,
-      "branches": 78,
-      "branchesCovered": 75,
-      "linePercent": 100.0,
-      "branchPercent": 96.15
-    },
-    "Security/RouteAuthentication.cs": {
-      "lines": 9,
-      "covered": 9,
-      "branches": 14,
-      "branchesCovered": 13,
-      "linePercent": 100.0,
-      "branchPercent": 92.86
-    },
-    "Configuration/ConfigureCors.cs": {
-      "lines": 10,
-      "covered": 10,
+    "Configuration/CorsConfiguration.cs": {
+      "lines": 26,
+      "covered": 26,
       "branches": 4,
       "branchesCovered": 4,
       "linePercent": 100.0,
       "branchPercent": 100.0
     },
-    "Configuration/ConfigureForwardedHeaders.cs": {
-      "lines": 12,
-      "covered": 12,
-      "branches": 6,
-      "branchesCovered": 6,
+    "Configuration/ForwardedHeadersConfiguration.cs": {
+      "lines": 30,
+      "covered": 30,
+      "branches": 8,
+      "branchesCovered": 8,
       "linePercent": 100.0,
       "branchPercent": 100.0
     },
-    "Configuration/ConfigureKestrel.cs": {
-      "lines": 1,
-      "covered": 1,
-      "branches": 0,
-      "branchesCovered": 0,
-      "linePercent": 100.0,
-      "branchPercent": 100.0
-    },
-    "Configuration/ConfigureLogging.cs": {
-      "lines": 5,
-      "covered": 5,
-      "branches": 0,
-      "branchesCovered": 0,
-      "linePercent": 100.0,
-      "branchPercent": 100.0
-    },
-    "Configuration/ConfigureOpenApi.cs": {
-      "lines": 6,
-      "covered": 6,
-      "branches": 4,
-      "branchesCovered": 3,
-      "linePercent": 100.0,
-      "branchPercent": 75.0
-    },
-    "Configuration/ConfigureOptions.cs": {
-      "lines": 17,
-      "covered": 17,
-      "branches": 4,
-      "branchesCovered": 2,
-      "linePercent": 100.0,
-      "branchPercent": 50.0
-    },
-    "Configuration/ConfigureRateLimiting.cs": {
-      "lines": 4,
-      "covered": 4,
-      "branches": 0,
-      "branchesCovered": 0,
-      "linePercent": 100.0,
-      "branchPercent": 100.0
-    },
-    "Configuration/ConfigureReverseProxy.cs": {
+    "Configuration/HealthChecksConfiguration.cs": {
       "lines": 11,
       "covered": 11,
       "branches": 2,
@@ -168,21 +96,165 @@
       "linePercent": 100.0,
       "branchPercent": 100.0
     },
-    "Configuration/ConfigureTelemetry.cs": {
-      "lines": 7,
-      "covered": 7,
-      "branches": 4,
+    "Configuration/KestrelConfiguration.cs": {
+      "lines": 3,
+      "covered": 3,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Configuration/LoggingConfiguration.cs": {
+      "lines": 5,
+      "covered": 5,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Configuration/OpenApiConfiguration.cs": {
+      "lines": 10,
+      "covered": 10,
+      "branches": 2,
       "branchesCovered": 2,
       "linePercent": 100.0,
-      "branchPercent": 50.0
+      "branchPercent": 100.0
     },
-    "Configuration/ProxyConfiguration.cs": {
-      "lines": 63,
-      "covered": 63,
-      "branches": 176,
-      "branchesCovered": 174,
+    "Configuration/Options/GatewayOptionsValidator.cs": {
+      "lines": 127,
+      "covered": 127,
+      "branches": 144,
+      "branchesCovered": 143,
       "linePercent": 100.0,
-      "branchPercent": 98.86
+      "branchPercent": 99.31
+    },
+    "Configuration/OptionsConfiguration.cs": {
+      "lines": 19,
+      "covered": 19,
+      "branches": 6,
+      "branchesCovered": 4,
+      "linePercent": 100.0,
+      "branchPercent": 66.67
+    },
+    "Configuration/RateLimitingConfiguration.cs": {
+      "lines": 41,
+      "covered": 41,
+      "branches": 14,
+      "branchesCovered": 12,
+      "linePercent": 100.0,
+      "branchPercent": 85.71
+    },
+    "Configuration/ReverseProxyConfiguration.cs": {
+      "lines": 21,
+      "covered": 21,
+      "branches": 2,
+      "branchesCovered": 2,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Constants/ApiConstants.cs": {
+      "lines": 26,
+      "covered": 26,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Constants/IntegrationConstants.cs": {
+      "lines": 24,
+      "covered": 24,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "DependencyInjection.cs": {
+      "lines": 12,
+      "covered": 12,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "GatewayApplication.cs": {
+      "lines": 27,
+      "covered": 27,
+      "branches": 2,
+      "branchesCovered": 2,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Mappings/PublicRouteMappings.cs": {
+      "lines": 36,
+      "covered": 36,
+      "branches": 18,
+      "branchesCovered": 18,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Mappings/ServiceDestinationMappings.cs": {
+      "lines": 13,
+      "covered": 13,
+      "branches": 0,
+      "branchesCovered": 0,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Middleware/IngressRateLimitMiddleware.cs": {
+      "lines": 31,
+      "covered": 31,
+      "branches": 14,
+      "branchesCovered": 12,
+      "linePercent": 100.0,
+      "branchPercent": 85.71
+    },
+    "Middleware/ReadPreviewDelegationMiddleware.cs": {
+      "lines": 3,
+      "covered": 3,
+      "branches": 4,
+      "branchesCovered": 4,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Middleware/RequestBoundaryMiddleware.cs": {
+      "lines": 103,
+      "covered": 103,
+      "branches": 44,
+      "branchesCovered": 41,
+      "linePercent": 100.0,
+      "branchPercent": 93.18
+    },
+    "Middleware/RequestLimitsMiddleware.cs": {
+      "lines": 21,
+      "covered": 21,
+      "branches": 10,
+      "branchesCovered": 10,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
+    },
+    "Middleware/RouteAuthenticationMiddleware.cs": {
+      "lines": 12,
+      "covered": 12,
+      "branches": 12,
+      "branchesCovered": 11,
+      "linePercent": 100.0,
+      "branchPercent": 91.67
+    },
+    "Security/Delegation/ReadPreviewDelegation.cs": {
+      "lines": 83,
+      "covered": 83,
+      "branches": 156,
+      "branchesCovered": 146,
+      "linePercent": 100.0,
+      "branchPercent": 93.59
+    },
+    "Utils/ForwarderErrorExtensions.cs": {
+      "lines": 20,
+      "covered": 20,
+      "branches": 12,
+      "branchesCovered": 12,
+      "linePercent": 100.0,
+      "branchPercent": 100.0
     }
   }
 }

@@ -1,4 +1,5 @@
-param([switch]$IncludeServices, [switch]$BuildImage)
+# -SkipIntegration leaves out the smoke test with the real owner services, the only step that needs Docker.
+param([switch]$SkipIntegration, [switch]$IncludeServices, [switch]$BuildImage)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 Push-Location $root
@@ -15,8 +16,10 @@ try {
     # report, and picking "the first" report then depends on file-system order (Windows and Linux differ).
     dotnet test Vairas.Gateway.Tests/Vairas.Gateway.Tests.csproj -c Release --no-build --no-restore --settings coverage.runsettings --collect:'XPlat Code Coverage' --logger 'trx;LogFileName=gateway.trx' --results-directory (Join-Path $run 'gateway')
     if ($LASTEXITCODE -ne 0) { throw 'Gateway tests failed.' }
-    dotnet test Vairas.Gateway.ServiceTests/Vairas.Gateway.ServiceTests.csproj -c Release --no-build --no-restore --logger 'trx;LogFileName=gateway-services.trx' --results-directory (Join-Path $run 'gateway-services')
-    if ($LASTEXITCODE -ne 0) { throw 'Gateway service smoke tests failed.' }
+    if (-not $SkipIntegration) {
+        dotnet test Vairas.Gateway.ServiceTests/Vairas.Gateway.ServiceTests.csproj -c Release --no-build --no-restore --logger 'trx;LogFileName=gateway-services.trx' --results-directory (Join-Path $run 'gateway-services')
+        if ($LASTEXITCODE -ne 0) { throw 'Gateway service smoke tests failed.' }
+    }
     $file = Get-ChildItem (Join-Path $run 'gateway') -Filter coverage.cobertura.xml -Recurse | Select-Object -First 1
     if (-not $file) { throw 'Fresh coverage report missing.' }
     [xml]$report = Get-Content -LiteralPath $file.FullName
