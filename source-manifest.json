@@ -13,7 +13,7 @@
     {
       "service": "school-management",
       "path": "../Vairas.SchoolManagement/api/school-management.openapi.json",
-      "sha256": "2575d91420c360350fe1d4a43a3c4f633178496cc090d321f288c7d259180ab8"
+      "sha256": "878f7672dddf8fb1a1134483e33aa5ab8496a4b2ddcbaf5e8ee1d31dfe4c274a"
     },
     {
       "service": "scheduling",
@@ -28,7 +28,7 @@
     {
       "service": "learning-tracking",
       "path": "../Vairas.LearningTracking/api/learning-tracking.openapi.json",
-      "sha256": "730a53d6d5aef219c95a8b9abeec43225ba69566b09f94059f7a2eb97b8e6ed7"
+      "sha256": "08f379e355057b849abc2d1e92161ee8193813683b35e97fb61649562c13ef2a"
     },
     {
       "service": "notifications",
