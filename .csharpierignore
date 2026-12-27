@@ -1,0 +1,13 @@
+# Shared security policy files: copies of Vairas.McpServer/security that may differ from the source only in their
+# namespace line, checked by Vairas.McpServer/scripts/sync-policy.py. Format the master copy, then sync.
+**/Security/Delegation/**
+**/Security/ConfirmedActions/**
+
+# Only C# sources are formatted.
+*.csproj
+*.slnx
+*.props
+*.targets
+*.config
+*.Config
+*.xml
