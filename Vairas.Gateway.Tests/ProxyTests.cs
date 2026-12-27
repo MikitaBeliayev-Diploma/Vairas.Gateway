@@ -15,7 +15,11 @@ public sealed class ProxyTests(GatewayWorld world) : IClassFixture<GatewayWorld>
     private static HttpRequestMessage Request(HttpMethod method, string path, string? token = null)
     {
         var request = new HttpRequestMessage(method, path);
-        if (token is not null) request.Headers.Authorization = new("Bearer", token);
+        if (token is not null)
+        {
+            request.Headers.Authorization = new("Bearer", token);
+        }
+
         return request;
     }
 
@@ -27,9 +31,16 @@ public sealed class ProxyTests(GatewayWorld world) : IClassFixture<GatewayWorld>
         foreach (var route in world.Routes)
         {
             var path = Regex.Replace(route.Path, "\\{[^}]+\\}", _ => Guid.NewGuid().ToString());
-            using var request = Request(new(route.Method), path, route.Anonymous ? null : world.Token("vairas-" + route.Service));
+            using var request = Request(
+                new(route.Method),
+                path,
+                route.Anonymous ? null : world.Token("vairas-" + route.Service)
+            );
             using var response = await gateway.Client.SendAsync(request);
-            Assert.True(response.IsSuccessStatusCode, $"{route.Id}: {(int)response.StatusCode} {await response.Content.ReadAsStringAsync()}");
+            Assert.True(
+                response.IsSuccessStatusCode,
+                $"{route.Id}: {(int)response.StatusCode} {await response.Content.ReadAsStringAsync()}"
+            );
             Assert.Equal(route.Service, response.Headers.GetValues("X-Upstream").Single());
         }
     }
@@ -81,21 +92,32 @@ public sealed class ProxyTests(GatewayWorld world) : IClassFixture<GatewayWorld>
         using var otherKey = RSA.Create(2048);
         var token = invalid switch
         {
-            "missing" => null, "expired" => world.Token(expires: DateTime.UtcNow.AddMinutes(-1)),
-            "wrong-audience" => world.Token("vairas-school-management"), "workload" => world.Token("vairas-user-management-internal", subject: "notifications", noSession: true),
-            "subject" => world.Token(subject: "invalid"), "empty-subject" => world.Token(subject: Guid.Empty.ToString()),
-            "session" => world.Token(session: "invalid"), "empty-session" => world.Token(session: Guid.Empty.ToString()),
-            "no-session" => world.Token(noSession: true), "issuer" => world.Token(issuer: "https://other.invalid"),
-            "unsigned" => "eyJhbGciOiJub25lIn0.eyJzdWIiOiJmb28ifQ.", "signature" => world.Token(key: otherKey),
-            "duplicate-subject" => world.Token(duplicateSubject: true), "no-expiry" => world.Token(noExpiry: true),
-            "algorithm" => world.Token(algorithm: SecurityAlgorithms.RsaSha512), _ => throw new InvalidOperationException()
+            "missing" => null,
+            "expired" => world.Token(expires: DateTime.UtcNow.AddMinutes(-1)),
+            "wrong-audience" => world.Token("vairas-school-management"),
+            "workload" => world.Token("vairas-user-management-internal", subject: "notifications", noSession: true),
+            "subject" => world.Token(subject: "invalid"),
+            "empty-subject" => world.Token(subject: Guid.Empty.ToString()),
+            "session" => world.Token(session: "invalid"),
+            "empty-session" => world.Token(session: Guid.Empty.ToString()),
+            "no-session" => world.Token(noSession: true),
+            "issuer" => world.Token(issuer: "https://other.invalid"),
+            "unsigned" => "eyJhbGciOiJub25lIn0.eyJzdWIiOiJmb28ifQ.",
+            "signature" => world.Token(key: otherKey),
+            "duplicate-subject" => world.Token(duplicateSubject: true),
+            "no-expiry" => world.Token(noExpiry: true),
+            "algorithm" => world.Token(algorithm: SecurityAlgorithms.RsaSha512),
+            _ => throw new InvalidOperationException(),
         };
         using var request = Request(HttpMethod.Get, "/api/v1/users/me", token);
         using var response = await gateway.Client.SendAsync(request);
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         Assert.Equal("Bearer", response.Headers.WwwAuthenticate.Single().Scheme);
         Assert.False(response.Headers.Contains("X-Upstream"));
-        Assert.Equal("AUTHENTICATION_REQUIRED", (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
+        Assert.Equal(
+            "AUTHENTICATION_REQUIRED",
+            (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString()
+        );
     }
 
     [Fact]
@@ -110,7 +132,12 @@ public sealed class ProxyTests(GatewayWorld world) : IClassFixture<GatewayWorld>
         for (var attempt = 0; attempt < 15; attempt++)
         {
             using var response = await gateway.Client.SendAsync(Request(HttpMethod.Get, "/api/v1/users/me", newToken));
-            status = response.StatusCode; if (status == HttpStatusCode.OK) break;
+            status = response.StatusCode;
+            if (status == HttpStatusCode.OK)
+            {
+                break;
+            }
+
             await Task.Delay(100);
         }
         Assert.Equal(HttpStatusCode.OK, status);
@@ -127,14 +154,42 @@ public sealed class ProxyTests(GatewayWorld world) : IClassFixture<GatewayWorld>
         request.Content = new StringContent("{\"name\":\"Synthetic\"}", Encoding.UTF8, "application/json");
         request.Headers.Add("Idempotency-Key", Guid.NewGuid().ToString());
         request.Headers.Add("X-Correlation-ID", "synthetic-flow-1");
-        foreach (var header in new[] { "X-User-Authorization", "X-User-Id", "X-Actor-Id", "X-Identity-Id", "X-School-Id", "X-Membership-Id", "X-Permission-Name", "X-Http-Method-Override", "X-Http-Method", "X-Method-Override", "Forwarded", "X-Forwarded-For", "X-Forwarded-Proto", "X-Forwarded-Host", "X-Forwarded-Prefix" }) request.Headers.Add(header, "spoof");
+        foreach (
+            var header in new[]
+            {
+                "X-User-Authorization",
+                "X-User-Id",
+                "X-Actor-Id",
+                "X-Identity-Id",
+                "X-School-Id",
+                "X-Membership-Id",
+                "X-Permission-Name",
+                "X-Http-Method-Override",
+                "X-Http-Method",
+                "X-Method-Override",
+                "Forwarded",
+                "X-Forwarded-For",
+                "X-Forwarded-Proto",
+                "X-Forwarded-Host",
+                "X-Forwarded-Prefix",
+            }
+        )
+        {
+            request.Headers.Add(header, "spoof");
+        }
+
         using var response = await gateway.Client.SendAsync(request);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var echo = await response.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal("PUT", echo.GetProperty("method").GetString());
         Assert.Equal("?name=one%20two&tag=a&tag=b", echo.GetProperty("query").GetString());
-        Assert.Equal("{\"name\":\"Synthetic\"}", Encoding.UTF8.GetString(Convert.FromBase64String(echo.GetProperty("body").GetString()!)));
-        var headers = echo.GetProperty("headers").EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetString(), StringComparer.OrdinalIgnoreCase);
+        Assert.Equal(
+            "{\"name\":\"Synthetic\"}",
+            Encoding.UTF8.GetString(Convert.FromBase64String(echo.GetProperty("body").GetString()!))
+        );
+        var headers = echo.GetProperty("headers")
+            .EnumerateObject()
+            .ToDictionary(p => p.Name, p => p.Value.GetString(), StringComparer.OrdinalIgnoreCase);
         Assert.Equal("Bearer " + token, headers["Authorization"]);
         Assert.Equal(request.Headers.GetValues("Idempotency-Key").Single(), headers["Idempotency-Key"]);
         Assert.Equal("synthetic-flow-1", headers["X-Correlation-ID"]);
@@ -146,13 +201,23 @@ public sealed class ProxyTests(GatewayWorld world) : IClassFixture<GatewayWorld>
     public async Task Owner_ProblemDetails_and_cookies_are_preserved()
     {
         await using var gateway = await world.StartGatewayAsync();
-        using var problem = await gateway.Client.SendAsync(Request(HttpMethod.Get, "/api/v1/users/me?simulate=problem", world.Token()));
+        using var problem = await gateway.Client.SendAsync(
+            Request(HttpMethod.Get, "/api/v1/users/me?simulate=problem", world.Token())
+        );
         Assert.Equal(HttpStatusCode.Conflict, problem.StatusCode);
-        Assert.Equal("{\"status\":409,\"code\":\"OWNER_CONFLICT\",\"detail\":\"Unchanged owner response\"}", await problem.Content.ReadAsStringAsync());
+        Assert.Equal(
+            "{\"status\":409,\"code\":\"OWNER_CONFLICT\",\"detail\":\"Unchanged owner response\"}",
+            await problem.Content.ReadAsStringAsync()
+        );
         using var cookies = await gateway.Client.PostAsync("/api/v1/auth/oidc/requests?simulate=cookies", null);
-        Assert.Equal("oidc=opaque; path=/; secure; httponly; samesite=lax", cookies.Headers.GetValues("Set-Cookie").Single());
+        Assert.Equal(
+            "oidc=opaque; path=/; secure; httponly; samesite=lax",
+            cookies.Headers.GetValues("Set-Cookie").Single()
+        );
         Assert.Equal("https://localhost:7000/api/v1/users/me", cookies.Headers.Location?.ToString());
-        using var empty = await gateway.Client.SendAsync(Request(HttpMethod.Get, "/api/v1/users/me?simulate=empty", world.Token()));
+        using var empty = await gateway.Client.SendAsync(
+            Request(HttpMethod.Get, "/api/v1/users/me?simulate=empty", world.Token())
+        );
         Assert.Equal(HttpStatusCode.Conflict, empty.StatusCode);
         Assert.Empty(await empty.Content.ReadAsByteArrayAsync());
     }
@@ -160,7 +225,10 @@ public sealed class ProxyTests(GatewayWorld world) : IClassFixture<GatewayWorld>
     [Theory]
     [InlineData("127.0.0.1", "198.51.100.20")]
     [InlineData("192.0.2.10", "127.0.0.1")]
-    public async Task Forwarded_client_IP_is_accepted_only_from_an_explicitly_trusted_proxy(string proxy, string expectedClient)
+    public async Task Forwarded_client_IP_is_accepted_only_from_an_explicitly_trusted_proxy(
+        string proxy,
+        string expectedClient
+    )
     {
         await using var gateway = await world.StartGatewayAsync(new() { ["Gateway:TrustedProxies:0"] = proxy });
         using var request = Request(HttpMethod.Get, "/api/v1/users/me", world.Token());
@@ -170,7 +238,9 @@ public sealed class ProxyTests(GatewayWorld world) : IClassFixture<GatewayWorld>
         using var response = await gateway.Client.SendAsync(request);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var echo = await response.Content.ReadFromJsonAsync<JsonElement>();
-        var headers = echo.GetProperty("headers").EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetString(), StringComparer.OrdinalIgnoreCase);
+        var headers = echo.GetProperty("headers")
+            .EnumerateObject()
+            .ToDictionary(p => p.Name, p => p.Value.GetString(), StringComparer.OrdinalIgnoreCase);
         Assert.Equal(expectedClient, headers["X-Forwarded-For"]);
     }
 
@@ -181,25 +251,36 @@ public sealed class ProxyTests(GatewayWorld world) : IClassFixture<GatewayWorld>
     {
         await using var gateway = await world.StartGatewayAsync();
         using var preflight = new HttpRequestMessage(HttpMethod.Options, "/api/v1/users/me");
-        preflight.Headers.Add("Origin", origin); preflight.Headers.Add("Access-Control-Request-Method", "PUT");
+        preflight.Headers.Add("Origin", origin);
+        preflight.Headers.Add("Access-Control-Request-Method", "PUT");
         preflight.Headers.Add("Access-Control-Request-Headers", "authorization,content-type,idempotency-key");
         using var preflightResponse = await gateway.Client.SendAsync(preflight);
         Assert.Equal(HttpStatusCode.NoContent, preflightResponse.StatusCode);
         Assert.Equal(allowed, preflightResponse.Headers.Contains("Access-Control-Allow-Origin"));
-        using var request = Request(HttpMethod.Get, "/api/v1/users/me?simulate=cors", world.Token()); request.Headers.Add("Origin", origin);
+        using var request = Request(HttpMethod.Get, "/api/v1/users/me?simulate=cors", world.Token());
+        request.Headers.Add("Origin", origin);
         using var response = await gateway.Client.SendAsync(request);
         Assert.Equal(allowed, response.Headers.Contains("Access-Control-Allow-Origin"));
-        if (allowed) { Assert.Equal(origin, response.Headers.GetValues("Access-Control-Allow-Origin").Single()); Assert.Equal("true", response.Headers.GetValues("Access-Control-Allow-Credentials").Single()); }
+        if (allowed)
+        {
+            Assert.Equal(origin, response.Headers.GetValues("Access-Control-Allow-Origin").Single());
+            Assert.Equal("true", response.Headers.GetValues("Access-Control-Allow-Credentials").Single());
+        }
     }
 
     [Fact]
     public async Task Auth_limit_is_per_IP_and_cannot_be_bypassed_with_forwarded_headers()
     {
-        await using var gateway = await world.StartGatewayAsync(new() { ["Gateway:AuthenticationRequestsPerMinute"] = "1" });
-        using var first = await gateway.Client.PostAsync("/api/v1/auth/login", null); Assert.Equal(HttpStatusCode.OK, first.StatusCode);
-        using var request = Request(HttpMethod.Post, "/api/v1/auth/refresh"); request.Headers.Add("X-Forwarded-For", "1.2.3.4");
+        await using var gateway = await world.StartGatewayAsync(
+            new() { ["Gateway:AuthenticationRequestsPerMinute"] = "1" }
+        );
+        using var first = await gateway.Client.PostAsync("/api/v1/auth/login", null);
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+        using var request = Request(HttpMethod.Post, "/api/v1/auth/refresh");
+        request.Headers.Add("X-Forwarded-For", "1.2.3.4");
         using var response = await gateway.Client.SendAsync(request);
-        Assert.Equal(HttpStatusCode.TooManyRequests, response.StatusCode); Assert.NotNull(response.Headers.RetryAfter);
+        Assert.Equal(HttpStatusCode.TooManyRequests, response.StatusCode);
+        Assert.NotNull(response.Headers.RetryAfter);
         Assert.False(response.Headers.Contains("X-Upstream"));
     }
 
@@ -207,52 +288,97 @@ public sealed class ProxyTests(GatewayWorld world) : IClassFixture<GatewayWorld>
     public async Task User_limit_uses_validated_identity_across_routes_but_isolates_users()
     {
         await using var gateway = await world.StartGatewayAsync(new() { ["Gateway:UserRequestsPerMinute"] = "1" });
-        using var first = await gateway.Client.SendAsync(Request(HttpMethod.Get, "/api/v1/users/me", world.Token())); Assert.Equal(HttpStatusCode.OK, first.StatusCode);
-        using var limited = await gateway.Client.SendAsync(Request(HttpMethod.Get, "/api/v1/users/me/enrollments", world.Token("vairas-school-management"))); Assert.Equal(HttpStatusCode.TooManyRequests, limited.StatusCode);
-        using var second = await gateway.Client.SendAsync(Request(HttpMethod.Get, "/api/v1/users/me", world.Token(identity: Guid.NewGuid()))); Assert.Equal(HttpStatusCode.OK, second.StatusCode);
+        using var first = await gateway.Client.SendAsync(Request(HttpMethod.Get, "/api/v1/users/me", world.Token()));
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+        using var limited = await gateway.Client.SendAsync(
+            Request(HttpMethod.Get, "/api/v1/users/me/enrollments", world.Token("vairas-school-management"))
+        );
+        Assert.Equal(HttpStatusCode.TooManyRequests, limited.StatusCode);
+        using var second = await gateway.Client.SendAsync(
+            Request(HttpMethod.Get, "/api/v1/users/me", world.Token(identity: Guid.NewGuid()))
+        );
+        Assert.Equal(HttpStatusCode.OK, second.StatusCode);
     }
 
     [Fact]
     public async Task Global_IP_limit_also_covers_failed_authentication_and_health_stays_available()
     {
         await using var gateway = await world.StartGatewayAsync(new() { ["Gateway:IpRequestsPerMinute"] = "1" });
-        using var first = await gateway.Client.GetAsync("/api/v1/users/me"); Assert.Equal(HttpStatusCode.Unauthorized, first.StatusCode);
-        using var limited = await gateway.Client.GetAsync("/api/v1/users/me"); Assert.Equal(HttpStatusCode.TooManyRequests, limited.StatusCode);
-        using var live = await gateway.Client.GetAsync("/health/live"); Assert.Equal(HttpStatusCode.OK, live.StatusCode);
-        using var ready = await gateway.Client.GetAsync("/health/ready"); Assert.Equal(HttpStatusCode.OK, ready.StatusCode);
+        using var first = await gateway.Client.GetAsync("/api/v1/users/me");
+        Assert.Equal(HttpStatusCode.Unauthorized, first.StatusCode);
+        using var limited = await gateway.Client.GetAsync("/api/v1/users/me");
+        Assert.Equal(HttpStatusCode.TooManyRequests, limited.StatusCode);
+        using var live = await gateway.Client.GetAsync("/health/live");
+        Assert.Equal(HttpStatusCode.OK, live.StatusCode);
+        using var ready = await gateway.Client.GetAsync("/health/ready");
+        Assert.Equal(HttpStatusCode.OK, ready.StatusCode);
     }
 
     [Fact]
     public async Task Platform_workloads_are_not_counted_per_address_but_their_users_are_still_limited_individually()
     {
         // Chat Backend and MCP Server relay many users from one address: the per-address quota must not become a shared quota.
-        await using var gateway = await world.StartGatewayAsync(new() { ["Gateway:IpRequestsPerMinute"] = "1", ["Gateway:UserRequestsPerMinute"] = "2",
-            ["Gateway:WorkloadAddresses:0"] = "127.0.0.1", ["Gateway:WorkloadAddresses:1"] = "::1" });
-        var first = Guid.NewGuid(); var second = Guid.NewGuid();
+        await using var gateway = await world.StartGatewayAsync(
+            new()
+            {
+                ["Gateway:IpRequestsPerMinute"] = "1",
+                ["Gateway:UserRequestsPerMinute"] = "2",
+                ["Gateway:WorkloadAddresses:0"] = "127.0.0.1",
+                ["Gateway:WorkloadAddresses:1"] = "::1",
+            }
+        );
+        var first = Guid.NewGuid();
+        var second = Guid.NewGuid();
         foreach (var user in new[] { first, second, first, second })
-        { using var ok = await gateway.Client.SendAsync(Request(HttpMethod.Get, "/api/v1/users/me", world.Token(identity: user))); Assert.Equal(HttpStatusCode.OK, ok.StatusCode); }
-        using var limited = await gateway.Client.SendAsync(Request(HttpMethod.Get, "/api/v1/users/me", world.Token(identity: first))); Assert.Equal(HttpStatusCode.TooManyRequests, limited.StatusCode);
+        {
+            using var ok = await gateway.Client.SendAsync(
+                Request(HttpMethod.Get, "/api/v1/users/me", world.Token(identity: user))
+            );
+            Assert.Equal(HttpStatusCode.OK, ok.StatusCode);
+        }
+        using var limited = await gateway.Client.SendAsync(
+            Request(HttpMethod.Get, "/api/v1/users/me", world.Token(identity: first))
+        );
+        Assert.Equal(HttpStatusCode.TooManyRequests, limited.StatusCode);
     }
 
     [Fact]
     public async Task Unavailable_owner_returns_502_without_disabling_other_routes()
     {
-        await using var gateway = await world.StartGatewayAsync(new() { ["Gateway:Services:user-management:Address"] = "http://127.0.0.1:1/" });
+        await using var gateway = await world.StartGatewayAsync(
+            new() { ["Gateway:Services:user-management:Address"] = "http://127.0.0.1:1/" }
+        );
         using var response = await gateway.Client.SendAsync(Request(HttpMethod.Get, "/api/v1/users/me", world.Token()));
         Assert.Equal(HttpStatusCode.BadGateway, response.StatusCode);
-        Assert.Equal("UPSTREAM_FAILURE", (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
-        using var other = await gateway.Client.SendAsync(Request(HttpMethod.Get, "/api/v1/users/me/enrollments", world.Token("vairas-school-management"))); Assert.Equal(HttpStatusCode.OK, other.StatusCode);
-        using var ready = await gateway.Client.GetAsync("/health/ready"); Assert.Equal(HttpStatusCode.OK, ready.StatusCode);
+        Assert.Equal(
+            "UPSTREAM_FAILURE",
+            (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString()
+        );
+        using var other = await gateway.Client.SendAsync(
+            Request(HttpMethod.Get, "/api/v1/users/me/enrollments", world.Token("vairas-school-management"))
+        );
+        Assert.Equal(HttpStatusCode.OK, other.StatusCode);
+        using var ready = await gateway.Client.GetAsync("/health/ready");
+        Assert.Equal(HttpStatusCode.OK, ready.StatusCode);
     }
 
     [Fact]
     public async Task Deadline_returns_504_and_cancels_upstream()
     {
         await using var gateway = await world.StartGatewayAsync(new() { ["Gateway:ApiTimeoutSeconds"] = "1" });
-        using var response = await gateway.Client.SendAsync(Request(HttpMethod.Get, "/api/v1/users/me?simulate=slow", world.Token()));
+        using var response = await gateway.Client.SendAsync(
+            Request(HttpMethod.Get, "/api/v1/users/me?simulate=slow", world.Token())
+        );
         Assert.Equal(HttpStatusCode.GatewayTimeout, response.StatusCode);
-        Assert.Equal("UPSTREAM_TIMEOUT", (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
-        for (var i = 0; i < 20 && !world.Cancelled.Contains("slow"); i++) await Task.Delay(50);
+        Assert.Equal(
+            "UPSTREAM_TIMEOUT",
+            (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString()
+        );
+        for (var i = 0; i < 20 && !world.Cancelled.Contains("slow"); i++)
+        {
+            await Task.Delay(50);
+        }
+
         Assert.Contains("slow", world.Cancelled);
     }
 
@@ -261,8 +387,17 @@ public sealed class ProxyTests(GatewayWorld world) : IClassFixture<GatewayWorld>
     {
         await using var gateway = await world.StartGatewayAsync();
         using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(500));
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => gateway.Client.SendAsync(Request(HttpMethod.Get, "/api/v1/users/me?simulate=cancel", world.Token()), cts.Token));
-        for (var i = 0; i < 20 && !world.Cancelled.Contains("cancel"); i++) await Task.Delay(50);
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            gateway.Client.SendAsync(
+                Request(HttpMethod.Get, "/api/v1/users/me?simulate=cancel", world.Token()),
+                cts.Token
+            )
+        );
+        for (var i = 0; i < 20 && !world.Cancelled.Contains("cancel"); i++)
+        {
+            await Task.Delay(50);
+        }
+
         Assert.Contains("cancel", world.Cancelled);
     }
 
@@ -274,13 +409,25 @@ public sealed class ProxyTests(GatewayWorld world) : IClassFixture<GatewayWorld>
         var data = RandomNumberGenerator.GetBytes(2 * 1024 * 1024);
         form.Add(new ByteArrayContent(data), "file", "synthetic.pdf");
         var serialized = await form.ReadAsByteArrayAsync();
-        using var upload = Request(HttpMethod.Post, $"/api/v1/schools/{Guid.NewGuid()}/document-files", world.Token("vairas-document-management")); upload.Content = form;
-        using var result = await gateway.Client.SendAsync(upload); Assert.Equal(HttpStatusCode.OK, result.StatusCode);
+        using var upload = Request(
+            HttpMethod.Post,
+            $"/api/v1/schools/{Guid.NewGuid()}/document-files",
+            world.Token("vairas-document-management")
+        );
+        upload.Content = form;
+        using var result = await gateway.Client.SendAsync(upload);
+        Assert.Equal(HttpStatusCode.OK, result.StatusCode);
         var body = await result.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal(serialized.Length, body.GetProperty("size").GetInt64());
         Assert.Equal(Convert.ToHexString(SHA256.HashData(serialized)), body.GetProperty("sha256").GetString());
         Assert.Equal(form.Headers.ContentType?.ToString(), body.GetProperty("contentType").GetString());
-        using var download = await gateway.Client.SendAsync(Request(HttpMethod.Get, $"/api/v1/document-downloads/{Guid.NewGuid()}?schoolId={Guid.NewGuid()}", world.Token("vairas-document-management")));
+        using var download = await gateway.Client.SendAsync(
+            Request(
+                HttpMethod.Get,
+                $"/api/v1/document-downloads/{Guid.NewGuid()}?schoolId={Guid.NewGuid()}",
+                world.Token("vairas-document-management")
+            )
+        );
         Assert.Equal(GatewayWorld.Download, await download.Content.ReadAsByteArrayAsync());
         Assert.Equal("application/pdf", download.Content.Headers.ContentType?.MediaType);
         Assert.Equal("synthetic.pdf", download.Content.Headers.ContentDisposition?.FileName);
@@ -290,7 +437,11 @@ public sealed class ProxyTests(GatewayWorld world) : IClassFixture<GatewayWorld>
     public async Task Upload_above_21_MiB_is_rejected()
     {
         await using var gateway = await world.StartGatewayAsync();
-        using var request = Request(HttpMethod.Post, $"/api/v1/schools/{Guid.NewGuid()}/document-files", world.Token("vairas-document-management"));
+        using var request = Request(
+            HttpMethod.Post,
+            $"/api/v1/schools/{Guid.NewGuid()}/document-files",
+            world.Token("vairas-document-management")
+        );
         request.Content = new ByteArrayContent(new byte[21 * 1024 * 1024 + 1]);
         using var response = await gateway.Client.SendAsync(request);
         Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
@@ -300,7 +451,11 @@ public sealed class ProxyTests(GatewayWorld world) : IClassFixture<GatewayWorld>
     public async Task Chunked_upload_cannot_bypass_the_request_body_limit()
     {
         await using var gateway = await world.StartGatewayAsync();
-        using var request = Request(HttpMethod.Post, $"/api/v1/schools/{Guid.NewGuid()}/document-files", world.Token("vairas-document-management"));
+        using var request = Request(
+            HttpMethod.Post,
+            $"/api/v1/schools/{Guid.NewGuid()}/document-files",
+            world.Token("vairas-document-management")
+        );
         request.Content = new ChunkedContent(21 * 1024 * 1024 + 1);
         using var response = await gateway.Client.SendAsync(request);
         Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
@@ -308,8 +463,14 @@ public sealed class ProxyTests(GatewayWorld world) : IClassFixture<GatewayWorld>
 
     private sealed class ChunkedContent(int size) : HttpContent
     {
-        protected override async Task SerializeToStreamAsync(Stream stream, TransportContext? context) => await stream.WriteAsync(new byte[size]);
-        protected override bool TryComputeLength(out long length) { length = 0; return false; }
+        protected override async Task SerializeToStreamAsync(Stream stream, TransportContext? context) =>
+            await stream.WriteAsync(new byte[size]);
+
+        protected override bool TryComputeLength(out long length)
+        {
+            length = 0;
+            return false;
+        }
     }
 
     [Fact]
@@ -321,9 +482,21 @@ public sealed class ProxyTests(GatewayWorld world) : IClassFixture<GatewayWorld>
         request.Headers.Add("Cookie", "oidc=secret-cookie-marker");
         request.Headers.Authorization = new("Bearer", world.Token());
         request.Content = new StringContent("{\"password\":\"secret-body-marker\"}");
-        using var response = await gateway.Client.SendAsync(request); Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var response = await gateway.Client.SendAsync(request);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var output = string.Join('\n', logs.Messages);
         Assert.Contains("authentication", output);
-        foreach (var secret in new[] { "secret-query-marker", "secret-cookie-marker", "secret-body-marker", request.Headers.Authorization.Parameter! }) Assert.DoesNotContain(secret, output);
+        foreach (
+            var secret in new[]
+            {
+                "secret-query-marker",
+                "secret-cookie-marker",
+                "secret-body-marker",
+                request.Headers.Authorization.Parameter!,
+            }
+        )
+        {
+            Assert.DoesNotContain(secret, output);
+        }
     }
 }

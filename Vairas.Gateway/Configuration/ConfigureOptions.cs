@@ -9,7 +9,10 @@ namespace Vairas.Gateway.Configuration;
 public static class ConfigureOptions
 {
     /// <summary>Adds the route table, the optional local override file, environment variables and the command line (in that order of precedence).</summary>
-    public static ConfigurationManager AddGatewayConfigurationSources(this ConfigurationManager configuration, string[] args)
+    public static ConfigurationManager AddGatewayConfigurationSources(
+        this ConfigurationManager configuration,
+        string[] args
+    )
     {
         configuration.AddJsonFile("routes.json", optional: false, reloadOnChange: false);
         configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: false);
@@ -18,7 +21,10 @@ public static class ConfigureOptions
         return configuration;
     }
 
-    public static (GatewayOptions Settings, PublicRoute[] Routes) BindAndValidate(IConfiguration configuration, IHostEnvironment environment)
+    public static (GatewayOptions Settings, PublicRoute[] Routes) BindAndValidate(
+        IConfiguration configuration,
+        IHostEnvironment environment
+    )
     {
         var settings = configuration.GetSection("Gateway").Get<GatewayOptions>() ?? new();
         var routes = configuration.GetSection("PublicRoutes").Get<PublicRoute[]>() ?? [];

@@ -5,5 +5,4 @@ using Microsoft.AspNetCore.RateLimiting;
 
 namespace Vairas.Gateway;
 
-
 public sealed record HealthEndpoint;

@@ -8,7 +8,10 @@ public static class ConfigureOpenApi
     public static WebApplication MapOpenApiDocument(this WebApplication app)
     {
         if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing"))
+        {
             app.MapOpenApi();
+        }
+
         return app;
     }
 }

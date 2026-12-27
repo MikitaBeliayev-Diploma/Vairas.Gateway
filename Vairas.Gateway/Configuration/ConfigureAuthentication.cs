@@ -23,33 +23,53 @@ public static class ConfigureAuthentication
                 options.RefreshOnIssuerKeyNotFound = true;
                 options.TokenValidationParameters = new()
                 {
-                    ValidIssuer = settings.Issuer, ValidateIssuer = true,
-                    ValidAudience = destination.Audience, ValidateAudience = true,
-                    ValidateLifetime = true, RequireExpirationTime = true,
-                    RequireSignedTokens = true, ValidateIssuerSigningKey = true,
-                    ValidAlgorithms = [SecurityAlgorithms.RsaSha256], ClockSkew = TimeSpan.FromSeconds(30),
-                    NameClaimType = "sub"
+                    ValidIssuer = settings.Issuer,
+                    ValidateIssuer = true,
+                    ValidAudience = destination.Audience,
+                    ValidateAudience = true,
+                    ValidateLifetime = true,
+                    RequireExpirationTime = true,
+                    RequireSignedTokens = true,
+                    ValidateIssuerSigningKey = true,
+                    ValidAlgorithms = [SecurityAlgorithms.RsaSha256],
+                    ClockSkew = TimeSpan.FromSeconds(30),
+                    NameClaimType = "sub",
                 };
                 options.Events = new()
                 {
                     OnTokenValidated = context =>
                     {
-                        if (!ValidId(context.Principal, "sub") || !ValidId(context.Principal, "sid")) context.Fail("Invalid user binding.");
+                        if (!ValidId(context.Principal, "sub") || !ValidId(context.Principal, "sid"))
+                        {
+                            context.Fail("Invalid user binding.");
+                        }
+
                         return Task.CompletedTask;
                     },
                     OnChallenge = context =>
                     {
                         context.HandleResponse();
                         context.Response.Headers.WWWAuthenticate = "Bearer";
-                        return GatewayProblems.WriteAsync(context.HttpContext, 401, "AUTHENTICATION_REQUIRED", "Authentication required.");
+                        return GatewayProblems.WriteAsync(
+                            context.HttpContext,
+                            401,
+                            "AUTHENTICATION_REQUIRED",
+                            "Authentication required."
+                        );
                     },
-                    OnForbidden = context => GatewayProblems.WriteAsync(context.HttpContext, 403, "ACCESS_DENIED", "Access denied.")
+                    OnForbidden = context =>
+                        GatewayProblems.WriteAsync(context.HttpContext, 403, "ACCESS_DENIED", "Access denied."),
                 };
             });
-            services.AddAuthorizationBuilder().AddPolicy(service, policy => policy.AddAuthenticationSchemes(service).RequireAuthenticatedUser());
+            services
+                .AddAuthorizationBuilder()
+                .AddPolicy(service, policy => policy.AddAuthenticationSchemes(service).RequireAuthenticatedUser());
         }
         return services;
     }
 
-    private static bool ValidId(ClaimsPrincipal? principal, string name) => principal?.FindAll(name).ToArray() is { Length: 1 } claims && Guid.TryParse(claims[0].Value, out var id) && id != Guid.Empty;
+    private static bool ValidId(ClaimsPrincipal? principal, string name) =>
+        principal?.FindAll(name).ToArray() is { Length: 1 } claims
+        && Guid.TryParse(claims[0].Value, out var id)
+        && id != Guid.Empty;
 }

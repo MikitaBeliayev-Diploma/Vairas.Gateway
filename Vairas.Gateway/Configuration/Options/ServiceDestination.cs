@@ -5,7 +5,6 @@ using Yarp.ReverseProxy.Forwarder;
 
 namespace Vairas.Gateway.Configuration.Options;
 
-
 public sealed class ServiceDestination
 {
     public string Address { get; set; } = "";

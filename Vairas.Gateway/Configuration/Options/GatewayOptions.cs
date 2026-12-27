@@ -5,7 +5,6 @@ using Yarp.ReverseProxy.Forwarder;
 
 namespace Vairas.Gateway.Configuration.Options;
 
-
 public sealed class GatewayOptions
 {
     public string Issuer { get; set; } = "";
@@ -13,6 +12,7 @@ public sealed class GatewayOptions
     public string[] BrowserOrigins { get; set; } = [];
     public string[] TrustedProxies { get; set; } = [];
     public string[] ForwardedHosts { get; set; } = [];
+
     /// <summary>
     /// Addresses of the platform's own workloads that call business APIs through the Gateway on behalf of many users
     /// (Chat Backend, MCP Server). They are not counted against the per-address limit, which would otherwise make all
